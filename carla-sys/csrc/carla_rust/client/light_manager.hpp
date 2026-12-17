@@ -82,8 +82,7 @@ public:
         ffi_call_void(error, [&]() { inner_->SetColor(lights.inner(), color.as_builtin()); });
     }
 
-    void SetColorList2(FfiLightList& lights, const std::vector<FfiColor>& colors,
-                       FfiError& error) {
+    void SetColorList2(FfiLightList& lights, const std::vector<FfiColor>& colors, FfiError& error) {
         ffi_call_void(error, [&]() {
             std::vector<Color> colors_;
             colors_.reserve(colors.size());

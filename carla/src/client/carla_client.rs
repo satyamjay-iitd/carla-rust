@@ -4,8 +4,10 @@ use crate::{
     rpc::{Command, CommandResponse, OpendriveGenerationParameters},
     traffic_manager::{TrafficManager, constants::Networking::TM_DEFAULT_PORT},
 };
-use carla_sys::carla_rust::client::{FfiClient, FfiCommandBatch, FfiError};
-use carla_sys::carla_rust::utils::make_string;
+use carla_sys::carla_rust::{
+    client::{FfiClient, FfiCommandBatch, FfiError},
+    utils::make_string,
+};
 use cxx::{UniquePtr, let_cxx_string};
 use derivative::Derivative;
 use static_assertions::assert_impl_all;

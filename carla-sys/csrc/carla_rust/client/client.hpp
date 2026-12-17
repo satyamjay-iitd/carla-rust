@@ -40,16 +40,18 @@ public:
     }
 
     std::unique_ptr<std::string> GetClientVersion(FfiError& error) const {
-        return into_unique(ffi_call(error, std::string(), [&]() { return inner_.GetClientVersion(); }));
+        return into_unique(
+            ffi_call(error, std::string(), [&]() { return inner_.GetClientVersion(); }));
     }
 
     std::unique_ptr<std::string> GetServerVersion(FfiError& error) const {
-        return into_unique(ffi_call(error, std::string(), [&]() { return inner_.GetServerVersion(); }));
+        return into_unique(
+            ffi_call(error, std::string(), [&]() { return inner_.GetServerVersion(); }));
     }
 
     std::unique_ptr<std::vector<std::string>> GetAvailableMaps(FfiError& error) const {
         return into_unique(ffi_call(error, std::vector<std::string>(),
-                        [&]() { return inner_.GetAvailableMaps(); }));
+                                    [&]() { return inner_.GetAvailableMaps(); }));
     }
 
     std::unique_ptr<FfiWorld> ReloadWorld(bool reset_settings, FfiError& error) const {
@@ -85,8 +87,7 @@ public:
                                                      const OpendriveGenerationParameters& params,
                                                      bool reset_settings, FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiWorld>(nullptr), [&]() {
-            auto world =
-                inner_.GenerateOpenDriveWorld(opendrive, params, reset_settings);
+            auto world = inner_.GenerateOpenDriveWorld(opendrive, params, reset_settings);
             return std::make_unique<FfiWorld>(std::move(world));
         });
     }
@@ -110,10 +111,11 @@ public:
         return ffi_call(error, false, [&]() { return inner_.SetFilesBaseFolder(path); });
     }
 
-    std::unique_ptr<std::vector<std::string>> GetRequiredFiles(const std::string& folder, bool download,
-                                              FfiError& error) const {
+    std::unique_ptr<std::vector<std::string>> GetRequiredFiles(const std::string& folder,
+                                                               bool download,
+                                                               FfiError& error) const {
         return into_unique(ffi_call(error, std::vector<std::string>(),
-                        [&]() { return inner_.GetRequiredFiles(folder, download); }));
+                                    [&]() { return inner_.GetRequiredFiles(folder, download); }));
     }
 
     void RequestFile(const std::string& name, FfiError& error) const {
@@ -121,7 +123,8 @@ public:
     }
 
     // Recording methods
-    std::unique_ptr<std::string> StartRecorder(const std::string& filename, bool additional_data, FfiError& error) {
+    std::unique_ptr<std::string> StartRecorder(const std::string& filename, bool additional_data,
+                                               FfiError& error) {
         return into_unique(ffi_call(error, std::string(), [&]() {
             return inner_.StartRecorder(filename, additional_data);
         }));
@@ -131,35 +134,38 @@ public:
         ffi_call_void(error, [&]() { inner_.StopRecorder(); });
     }
 
-    std::unique_ptr<std::string> ShowRecorderFileInfo(const std::string& filename, bool show_all, FfiError& error) {
+    std::unique_ptr<std::string> ShowRecorderFileInfo(const std::string& filename, bool show_all,
+                                                      FfiError& error) {
         return into_unique(ffi_call(error, std::string(), [&]() {
             return inner_.ShowRecorderFileInfo(filename, show_all);
         }));
     }
 
-    std::unique_ptr<std::string> ShowRecorderCollisions(const std::string& filename, char type1, char type2,
-                                       FfiError& error) {
+    std::unique_ptr<std::string> ShowRecorderCollisions(const std::string& filename, char type1,
+                                                        char type2, FfiError& error) {
         return into_unique(ffi_call(error, std::string(), [&]() {
             return inner_.ShowRecorderCollisions(filename, type1, type2);
         }));
     }
 
-    std::unique_ptr<std::string> ShowRecorderActorsBlocked(const std::string& filename, double min_time,
-                                          double min_distance, FfiError& error) {
+    std::unique_ptr<std::string> ShowRecorderActorsBlocked(const std::string& filename,
+                                                           double min_time, double min_distance,
+                                                           FfiError& error) {
         return into_unique(ffi_call(error, std::string(), [&]() {
             return inner_.ShowRecorderActorsBlocked(filename, min_time, min_distance);
         }));
     }
 
     // Replay methods
-    std::unique_ptr<std::string> ReplayFile(const std::string& filename, double start_time, double duration,
-                           uint32_t follow_id, bool replay_sensors, FfiError& error) {
+    std::unique_ptr<std::string> ReplayFile(const std::string& filename, double start_time,
+                                            double duration, uint32_t follow_id,
+                                            bool replay_sensors, FfiError& error) {
         return into_unique(ffi_call(error, std::string(), [&]() {
 #ifdef CARLA_VERSION_0916
             // 0.9.16 has an additional offset parameter
             carla::geom::Transform offset;  // Identity transform (no offset)
-            return inner_.ReplayFile(filename, start_time, duration, follow_id,
-                                     replay_sensors, offset);
+            return inner_.ReplayFile(filename, start_time, duration, follow_id, replay_sensors,
+                                     offset);
 #else
             return inner_.ReplayFile(filename, start_time, duration, follow_id,
                                      replay_sensors);
@@ -193,8 +199,9 @@ public:
         });
     }
 
-    std::unique_ptr<std::vector<FfiCommandResponse>> ApplyBatchSync(FfiCommandBatch& batch, bool do_tick_cue,
-                                                   FfiError& error) {
+    std::unique_ptr<std::vector<FfiCommandResponse>> ApplyBatchSync(FfiCommandBatch& batch,
+                                                                    bool do_tick_cue,
+                                                                    FfiError& error) {
         return into_unique(ffi_call(error, std::vector<FfiCommandResponse>(), [&]() {
             auto commands = batch.TakeCommands();
             // With do_tick_cue, LibCarla ticks client-side after the batch (Simulator::Tick ->

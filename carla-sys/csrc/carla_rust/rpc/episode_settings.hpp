@@ -68,21 +68,31 @@ public:
     float actor_active_distance() const { return inner_.actor_active_distance; }
 
 #ifdef CARLA_VERSION_0915_PLUS
-    bool spectator_as_ego() const { return inner_.spectator_as_ego; }
+    bool spectator_as_ego() const {
+        return inner_.spectator_as_ego;
+    }
 
-    void set_spectator_as_ego(bool value) { inner_.spectator_as_ego = value; }
+    void set_spectator_as_ego(bool value) {
+        inner_.spectator_as_ego = value;
+    }
 #endif
 
 #ifdef CARLA_VERSION_10
-    bool adjust_signs_height_to_ground() const { return inner_.adjust_signs_height_to_ground; }
+    bool adjust_signs_height_to_ground() const {
+        return inner_.adjust_signs_height_to_ground;
+    }
 
     void set_adjust_signs_height_to_ground(bool value) {
         inner_.adjust_signs_height_to_ground = value;
     }
 
-    bool deterministic_collisions() const { return inner_.deterministic_collisions; }
+    bool deterministic_collisions() const {
+        return inner_.deterministic_collisions;
+    }
 
-    void set_deterministic_collisions(bool value) { inner_.deterministic_collisions = value; }
+    void set_deterministic_collisions(bool value) {
+        inner_.deterministic_collisions = value;
+    }
 #endif
 
 private:

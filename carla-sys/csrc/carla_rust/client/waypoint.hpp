@@ -155,8 +155,8 @@ public:
                                                                   bool stop_at_junction,
                                                                   FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiLandmarkList>(nullptr), [&]() {
-            auto orig = inner_->GetLandmarksOfTypeInDistance(distance, filter_type,
-                                                             stop_at_junction);
+            auto orig =
+                inner_->GetLandmarksOfTypeInDistance(distance, filter_type, stop_at_junction);
             return std::make_unique<FfiLandmarkList>(std::move(orig));
         });
     }

@@ -4,8 +4,10 @@ use crate::{
     geom::{GeoLocation, Location, Transform},
     road::{LaneId, LaneType, RoadId},
 };
-use carla_sys::carla_rust::client::{FfiMap, FfiTransformList};
-use carla_sys::carla_rust::utils::make_string;
+use carla_sys::carla_rust::{
+    client::{FfiMap, FfiTransformList},
+    utils::make_string,
+};
 use cxx::{SharedPtr, UniquePtr};
 use derivative::Derivative;
 use static_assertions::assert_impl_all;

@@ -10,10 +10,12 @@ use crate::{
         VehicleWheelLocation,
     },
 };
-use carla_sys::carla_rust::utils::make_string;
 use carla_sys::{
     carla::traffic_manager::constants::Networking::TM_DEFAULT_PORT,
-    carla_rust::client::{FfiActor, FfiVehicle},
+    carla_rust::{
+        client::{FfiActor, FfiVehicle},
+        utils::make_string,
+    },
 };
 use cxx::SharedPtr;
 use derivative::Derivative;

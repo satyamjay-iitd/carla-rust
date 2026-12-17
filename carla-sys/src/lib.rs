@@ -98,19 +98,24 @@ pub mod carla_rust {
     /// `void`, for the `void*` callback parameters of `FfiSensor::Listen`.
     pub use crate::ffi::types::c_void;
     pub mod client {
-        pub use crate::ffi::blueprint::*;
-        pub use crate::ffi::debug_helper::*;
-        pub use crate::ffi::types::{
-            FfiActor, FfiActorAttributeValue, FfiActorAttributeValueList, FfiActorList,
-            FfiActorSnapshot, FfiActorSnapshotList, FfiActorVec, FfiBlueprintLibrary,
-            FfiBoundingBoxList, FfiClient, FfiCommandBatch, FfiCommandResponse, FfiDebugHelper,
-            FfiEnvironmentObjectList, FfiError, FfiJunction, FfiLabelledPointList, FfiLandmark,
-            FfiLandmarkList, FfiLightList, FfiLightManager, FfiLightRef, FfiMap, FfiSensor,
-            FfiTrafficLight, FfiTrafficLightList, FfiTrafficSign, FfiTransformList, FfiVehicle,
-            FfiWalker, FfiWalkerAIController, FfiWaypoint, FfiWaypointList, FfiWaypointPair,
-            FfiWorld, FfiWorldSnapshot,
+        pub use crate::{
+            ffi::{
+                blueprint::*,
+                debug_helper::*,
+                types::{
+                    FfiActor, FfiActorAttributeValue, FfiActorAttributeValueList, FfiActorList,
+                    FfiActorSnapshot, FfiActorSnapshotList, FfiActorVec, FfiBlueprintLibrary,
+                    FfiBoundingBoxList, FfiClient, FfiCommandBatch, FfiCommandResponse,
+                    FfiDebugHelper, FfiEnvironmentObjectList, FfiError, FfiJunction,
+                    FfiLabelledPointList, FfiLandmark, FfiLandmarkList, FfiLightList,
+                    FfiLightManager, FfiLightRef, FfiMap, FfiSensor, FfiTrafficLight,
+                    FfiTrafficLightList, FfiTrafficSign, FfiTransformList, FfiVehicle, FfiWalker,
+                    FfiWalkerAIController, FfiWaypoint, FfiWaypointList, FfiWaypointPair, FfiWorld,
+                    FfiWorldSnapshot,
+                },
+            },
+            pod::FfiClientLightState,
         };
-        pub use crate::pod::FfiClientLightState;
     }
     pub mod geom {
         pub use crate::pod::{
@@ -127,26 +132,30 @@ pub mod carla_rust {
         pub use crate::ffi::walker_bone::*;
         /// `carla_rust::rpc::FfiActorId` (rpc/actor_id.hpp), an alias of `uint32_t`.
         pub type FfiActorId = u32;
-        pub use crate::ffi::types::{
-            FfiBoneTransformDataIn, FfiBoneTransformDataOut, FfiEnvironmentObjectRef,
-            FfiEpisodeSettings, FfiRpcLightGroup, FfiTextureColor, FfiTextureFloatColor,
-            FfiVehicleLightStateElementRef, FfiVehicleLightStateList, FfiVehiclePhysicsControl,
-            FfiVehicleTelemetryData, FfiWalkerBoneControlIn, FfiWalkerBoneControlOut,
-            FfiWheelPhysicsControl,
+        pub use crate::{
+            ffi::types::{
+                FfiBoneTransformDataIn, FfiBoneTransformDataOut, FfiEnvironmentObjectRef,
+                FfiEpisodeSettings, FfiRpcLightGroup, FfiTextureColor, FfiTextureFloatColor,
+                FfiVehicleLightStateElementRef, FfiVehicleLightStateList, FfiVehiclePhysicsControl,
+                FfiVehicleTelemetryData, FfiWalkerBoneControlIn, FfiWalkerBoneControlOut,
+                FfiWheelPhysicsControl,
+            },
+            pod::{FfiLabelledPoint, FfiRpcColor, FfiRpcLightState},
         };
-        pub use crate::pod::{FfiLabelledPoint, FfiRpcColor, FfiRpcLightState};
     }
     pub mod sensor {
         pub use crate::ffi::types::FfiSensorData;
         pub mod data {
-            pub use crate::ffi::types::{
-                FfiCollisionEvent, FfiCustomV2XEvent, FfiDVSEventArray, FfiGnssMeasurement,
-                FfiImage, FfiImuMeasurement, FfiLaneInvasionEvent, FfiLidarMeasurement,
-                FfiObstacleDetectionEvent, FfiOpticalFlowImage, FfiRadarMeasurement,
-                FfiSemanticLidarMeasurement,
-            };
-            pub use crate::pod::{
-                FfiColor, FfiLidarDetection, FfiOpticalFlowPixel, FfiSemanticLidarDetection,
+            pub use crate::{
+                ffi::types::{
+                    FfiCollisionEvent, FfiCustomV2XEvent, FfiDVSEventArray, FfiGnssMeasurement,
+                    FfiImage, FfiImuMeasurement, FfiLaneInvasionEvent, FfiLidarMeasurement,
+                    FfiObstacleDetectionEvent, FfiOpticalFlowImage, FfiRadarMeasurement,
+                    FfiSemanticLidarMeasurement,
+                },
+                pod::{
+                    FfiColor, FfiLidarDetection, FfiOpticalFlowPixel, FfiSemanticLidarDetection,
+                },
             };
         }
     }
@@ -161,8 +170,7 @@ pub mod carla_rust {
 /// Native CARLA types the bindings name directly, by namespace.
 pub mod carla {
     pub mod client {
-        pub use crate::ffi::types::ActorBlueprint;
-        pub use crate::pod::Timestamp;
+        pub use crate::{ffi::types::ActorBlueprint, pod::Timestamp};
     }
     pub mod geom {
         pub use crate::pod::{GeoLocation, Rotation, Vector2D, Vector3D};
@@ -176,16 +184,18 @@ pub mod carla {
         }
     }
     pub mod rpc {
-        pub use crate::ffi::types::{
-            ActorAttributeType, ActorDescription, AttachmentType, CityObjectLabel,
-            OpendriveGenerationParameters, TrafficLightState, VehicleDoor, VehicleFailureState,
-            VehicleLightState_LightState, VehicleWheelLocation,
-        };
         #[cfg(not(carla_version_0100_plus))]
         pub use crate::pod::WheelPhysicsControl;
-        pub use crate::pod::{
-            AckermannControllerSettings, GearPhysicsControl, VehicleAckermannControl,
-            VehicleControl, WalkerControl, WeatherParameters, WheelTelemetryData,
+        pub use crate::{
+            ffi::types::{
+                ActorAttributeType, ActorDescription, AttachmentType, CityObjectLabel,
+                OpendriveGenerationParameters, TrafficLightState, VehicleDoor, VehicleFailureState,
+                VehicleLightState_LightState, VehicleWheelLocation,
+            },
+            pod::{
+                AckermannControllerSettings, GearPhysicsControl, VehicleAckermannControl,
+                VehicleControl, WalkerControl, WeatherParameters, WheelTelemetryData,
+            },
         };
     }
     pub mod sensor {
@@ -194,7 +204,6 @@ pub mod carla {
         }
     }
     pub mod traffic_manager {
-        pub use crate::ffi::types::RoadOption;
-        pub use crate::tm_constants::constants;
+        pub use crate::{ffi::types::RoadOption, tm_constants::constants};
     }
 }

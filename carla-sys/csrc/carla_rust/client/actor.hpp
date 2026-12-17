@@ -184,13 +184,15 @@ public:
     }
 
     std::unique_ptr<FfiTransformList> GetBoneWorldTransforms(FfiError& error) const {
-        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(),
-                                                     [&]() { return inner_->GetBoneWorldTransforms(); })));
+        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(), [&]() {
+            return inner_->GetBoneWorldTransforms();
+        })));
     }
 
     std::unique_ptr<FfiTransformList> GetBoneRelativeTransforms(FfiError& error) const {
-        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(),
-                                                     [&]() { return inner_->GetBoneRelativeTransforms(); })));
+        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(), [&]() {
+            return inner_->GetBoneRelativeTransforms();
+        })));
     }
 
     std::unique_ptr<std::vector<std::string>> GetComponentNames(FfiError& error) const {
@@ -199,18 +201,20 @@ public:
     }
 
     std::unique_ptr<std::vector<std::string>> GetBoneNames(FfiError& error) const {
-        return into_unique(ffi_call(error, std::vector<std::string>(),
-                                    [&]() { return inner_->GetBoneNames(); }));
+        return into_unique(
+            ffi_call(error, std::vector<std::string>(), [&]() { return inner_->GetBoneNames(); }));
     }
 
     std::unique_ptr<FfiTransformList> GetSocketWorldTransforms(FfiError& error) const {
-        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(),
-                                                     [&]() { return inner_->GetSocketWorldTransforms(); })));
+        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(), [&]() {
+            return inner_->GetSocketWorldTransforms();
+        })));
     }
 
     std::unique_ptr<FfiTransformList> GetSocketRelativeTransforms(FfiError& error) const {
-        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(),
-                                                     [&]() { return inner_->GetSocketRelativeTransforms(); })));
+        return into_unique(FfiTransformList(ffi_call(error, std::vector<geom::Transform>(), [&]() {
+            return inner_->GetSocketRelativeTransforms();
+        })));
     }
 
     std::unique_ptr<std::vector<std::string>> GetSocketNames(FfiError& error) const {
@@ -248,11 +252,13 @@ public:
 
 #ifdef CARLA_VERSION_0100_PLUS
     std::unique_ptr<std::string> GetActorName(FfiError& error) const {
-        return into_unique(ffi_call(error, std::string(), [&]() { return inner_->GetActorName(); }));
+        return into_unique(
+            ffi_call(error, std::string(), [&]() { return inner_->GetActorName(); }));
     }
 
     std::unique_ptr<std::string> GetActorClassName(FfiError& error) const {
-        return into_unique(ffi_call(error, std::string(), [&]() { return inner_->GetActorClassName(); }));
+        return into_unique(
+            ffi_call(error, std::string(), [&]() { return inner_->GetActorClassName(); }));
     }
 
     void ApplyColorTexture(uint8_t parameter, const carla_rust::rpc::FfiTextureColor& texture,
@@ -277,7 +283,9 @@ public:
         return ffi_call(error, false, [&]() { return inner_->Destroy(); });
     }
 
-    const SharedPtr<Actor>& as_builtin() const { return inner_; }
+    const SharedPtr<Actor>& as_builtin() const {
+        return inner_;
+    }
 
     std::shared_ptr<FfiVehicle> to_vehicle() const {
         SharedPtr<Vehicle> ptr = carla_dynamic_pointer_cast<Vehicle>(inner_);

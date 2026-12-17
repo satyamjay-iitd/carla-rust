@@ -7,8 +7,7 @@ use crate::{
         element::{LaneMarking, LaneMarking_LaneChange},
     },
 };
-use carla_sys::carla_rust::client::FfiWaypoint;
-use carla_sys::carla_rust::utils::make_string;
+use carla_sys::carla_rust::{client::FfiWaypoint, utils::make_string};
 use cxx::SharedPtr;
 use derivative::Derivative;
 use static_assertions::assert_impl_all;

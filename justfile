@@ -29,12 +29,13 @@ build-all:
         ::: {{ versions }}
     echo "All versions built successfully!"
 
-# Run unit tests for all supported CARLA versions (parallel)
+# Run unit tests for all supported CARLA versions (parallel). Integration tests
+# (`carla/tests/*.rs`) need a CARLA server: use `just test-integration` for those.
 test:
     #!/usr/bin/env bash
     set -euo pipefail
     parallel --keep-order --halt now,fail=1 --tag \
-        'CARLA_VERSION={} CARGO_TARGET_DIR=target/carla-{} cargo nextest run --no-tests pass --no-fail-fast --cargo-profile {{ profile }}' \
+        'CARLA_VERSION={} CARGO_TARGET_DIR=target/carla-{} cargo nextest run -E "kind(lib)" --no-tests pass --no-fail-fast --cargo-profile {{ profile }}' \
         ::: {{ versions }}
     echo "All versions tested successfully!"
 

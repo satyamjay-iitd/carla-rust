@@ -198,9 +198,9 @@ public:
     }
 
     void EnableChronoPhysics(uint64_t MaxSubsteps, float MaxSubstepDeltaTime,
-                             const std::string& VehicleJSON,
-                             const std::string& PowertrainJSON, const std::string& TireJSON,
-                             const std::string& BaseJSONPath, FfiError& error) const {
+                             const std::string& VehicleJSON, const std::string& PowertrainJSON,
+                             const std::string& TireJSON, const std::string& BaseJSONPath,
+                             FfiError& error) const {
         ffi_call_void(error, [&]() {
             inner_->EnableChronoPhysics(MaxSubsteps, MaxSubstepDeltaTime, VehicleJSON,
                                         PowertrainJSON, TireJSON, BaseJSONPath);

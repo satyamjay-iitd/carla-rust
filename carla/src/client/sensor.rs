@@ -1,7 +1,7 @@
 use super::{Actor, ActorBase};
 use crate::{error::ffi::with_ffi_error, sensor::SensorData};
-use carla_sys::carla_rust::c_void;
 use carla_sys::carla_rust::{
+    c_void,
     client::{FfiActor, FfiSensor},
     sensor::FfiSensorData,
 };

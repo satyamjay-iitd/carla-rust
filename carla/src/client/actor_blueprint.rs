@@ -1,6 +1,6 @@
-use carla_sys::carla_rust::utils::make_string;
 use carla_sys::{
-    carla::client::ActorBlueprint as FfiActorBlueprint, carla_rust::client::copy_actor_blueprint,
+    carla::client::ActorBlueprint as FfiActorBlueprint,
+    carla_rust::{client::copy_actor_blueprint, utils::make_string},
 };
 use cxx::{UniquePtr, let_cxx_string};
 use derivative::Derivative;

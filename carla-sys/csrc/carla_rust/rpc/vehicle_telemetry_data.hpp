@@ -30,10 +30,14 @@ public:
     float engine_rpm() const { return data_.engine_rpm; }
     int32_t gear() const { return data_.gear; }
 #ifdef CARLA_VERSION_0916
-    float drag() const { return data_.drag; }
+    float drag() const {
+        return data_.drag;
+    }
 #endif
 
-    const std::vector<WheelTelemetryData>& wheels() const { return data_.wheels; }
+    const std::vector<WheelTelemetryData>& wheels() const {
+        return data_.wheels;
+    }
 
 private:
     VehicleTelemetryData data_;

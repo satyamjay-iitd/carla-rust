@@ -18,9 +18,7 @@ public:
     static std::unique_ptr<FfiError> make_unique() { return std::make_unique<FfiError>(); }
     bool has_error() const { return kind_ != 0; }
     int32_t kind() const { return kind_; }
-    std::unique_ptr<std::string> message() const {
-        return std::make_unique<std::string>(message_);
-    }
+    std::unique_ptr<std::string> message() const { return std::make_unique<std::string>(message_); }
     void clear() {
         kind_ = 0;
         message_.clear();

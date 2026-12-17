@@ -279,7 +279,9 @@ public:
         return std::make_unique<std::vector<FfiLocation>>(std::move(new_));
     }
 
-    const BoundingBox& as_native() const { return reinterpret_cast<const BoundingBox&>(*this); }
+    const BoundingBox& as_native() const {
+        return reinterpret_cast<const BoundingBox&>(*this);
+    }
 };
 
 // NOLINTNEXTLINE(clang-diagnostic-error)

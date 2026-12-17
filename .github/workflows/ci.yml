@@ -7,9 +7,17 @@ on:
 
 jobs:
   ci:
+    name: ci (CARLA ${{ matrix.carla_version }})
     runs-on: ubuntu-latest
     container:
       image: ubuntu:22.04
+    # One job per CARLA version: every cxx bridge compiles against the CARLA headers
+    # (~2 GB per compiler process), so building all versions at once on one runner
+    # runs out of memory and disk.
+    strategy:
+      fail-fast: false
+      matrix:
+        carla_version: ["0.9.14", "0.9.15", "0.9.16", "0.10.0", "1.0"]
     steps:
       - name: Install system dependencies
         run: |
@@ -33,4 +41,4 @@ jobs:
         uses: taiki-e/install-action@nextest
 
       - name: Run CI checks
-        run: just ci
+        run: just versions=${{ matrix.carla_version }} ci

@@ -97,9 +97,9 @@ namespace layout {
 // (src/pod.rs), for carla-sys's layout unit test. Returns {0, 0} for an unknown name.
 inline std::array<std::size_t, 2> pod_layout_of(rust::Str name) {
     const std::string n(name);
-#define CARLA_RUST_POD(T)                \
-    if (n == #T) {                       \
-        return {sizeof(T), alignof(T)};  \
+#define CARLA_RUST_POD(T)               \
+    if (n == #T) {                      \
+        return {sizeof(T), alignof(T)}; \
     }
     CARLA_RUST_POD(carla_rust::geom::FfiLocation)
     CARLA_RUST_POD(carla_rust::geom::FfiRotation)
