@@ -20,7 +20,6 @@ Examples:
 
 Output:
   carla-sys/generated/libcarla_client.{VERSION}-{TARGET}.tar.zstd
-  carla-sys/generated/bindings.{VERSION}.rs
 EOF
     exit 1
 }
@@ -91,7 +90,6 @@ PREBUILD_NAME="libcarla_client.${CARLA_VERSION}-${TARGET}"
 OUTPUT_DIR="$CARLA_SYS_DIR/generated"
 INSTALL_DIR="$OUTPUT_DIR/$PREBUILD_NAME"
 TARBALL="$OUTPUT_DIR/${PREBUILD_NAME}.tar.zstd"
-BINDINGS="$OUTPUT_DIR/bindings.${CARLA_VERSION}.rs"
 
 # Verify outputs exist
 echo ""
@@ -107,11 +105,6 @@ if [ ! -f "$TARBALL" ]; then
     exit 1
 fi
 
-if [ ! -f "$BINDINGS" ]; then
-    echo "Error: Bindings file not found: $BINDINGS"
-    exit 1
-fi
-
 # Show library files
 echo ""
 echo "Built libraries:"
@@ -122,12 +115,10 @@ echo ""
 echo "Generated artifacts:"
 echo "  Install dir:  $(du -sh "$INSTALL_DIR" | awk '{print $1}')"
 echo "  Tarball:      $(du -h "$TARBALL" | awk '{print $1}')"
-echo "  Bindings:     $(du -h "$BINDINGS" | awk '{print $1}')"
 
 echo ""
 echo "Output locations:"
 echo "  $INSTALL_DIR/"
 echo "  $TARBALL"
-echo "  $BINDINGS"
 echo ""
 echo "Build complete!"

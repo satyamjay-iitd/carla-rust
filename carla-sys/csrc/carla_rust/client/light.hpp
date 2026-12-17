@@ -40,7 +40,7 @@ public:
         return ffi_call(error, 0.0f, [&]() { return inner_.GetIntensity(); });
     }
 
-    const FfiLocation GetLocation(FfiError& error) const {
+    FfiLocation GetLocation(FfiError& error) const {
         return ffi_call(error, FfiLocation(), [&]() {
             auto orig = inner_.GetLocation();
             return FfiLocation(std::move(orig));

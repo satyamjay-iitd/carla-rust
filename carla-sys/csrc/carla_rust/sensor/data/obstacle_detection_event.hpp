@@ -86,8 +86,12 @@ public:
     }
 
     std::shared_ptr<FfiActor> GetOtherActor(FfiError& error) const {
-        return ffi_call(error, std::shared_ptr<FfiActor>(), [&]() {
-            return std::make_shared<FfiActor>(std::move(inner_->GetOtherActor()));
+        return ffi_call(error, std::shared_ptr<FfiActor>(), [&]() -> std::shared_ptr<FfiActor> {
+            auto ptr = inner_->GetOtherActor();
+            if (ptr == nullptr) {
+                return nullptr;
+            }
+            return std::make_shared<FfiActor>(std::move(ptr));
         });
     }
 

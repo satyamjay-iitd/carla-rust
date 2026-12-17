@@ -4,8 +4,8 @@ use crate::{
     geom::{GeoLocation, Location, Transform},
     road::{LaneId, LaneType, RoadId},
 };
-use autocxx::WithinUniquePtr;
 use carla_sys::carla_rust::client::{FfiMap, FfiTransformList};
+use carla_sys::carla_rust::utils::make_string;
 use cxx::{SharedPtr, UniquePtr};
 use derivative::Derivative;
 use static_assertions::assert_impl_all;
@@ -130,7 +130,7 @@ impl Map {
     )]
     pub fn recommended_spawn_points(&self) -> crate::Result<RecommendedSpawnPoints> {
         let ptr = with_ffi_error("recommended_spawn_points", |e| {
-            self.inner.GetRecommendedSpawnPoints(e).within_unique_ptr()
+            self.inner.GetRecommendedSpawnPoints(e)
         })?;
         Ok(unsafe { RecommendedSpawnPoints::from_cxx(ptr).unwrap_unchecked() })
     }
@@ -181,7 +181,7 @@ impl Map {
     pub fn waypoint_at(&self, location: &Location) -> crate::Result<Option<Waypoint>> {
         let ptr = with_ffi_error("waypoint_at", |e| {
             self.inner
-                .GetWaypoint(location.as_ffi(), true, LaneType::Driving as i32, e)
+                .GetWaypoint(location.as_ffi(), true, LaneType::Driving.repr, e)
         })?;
         Ok(Waypoint::from_cxx(ptr))
     }
@@ -221,7 +221,7 @@ impl Map {
     ) -> crate::Result<Option<Waypoint>> {
         let ptr = with_ffi_error("waypoint_opt", |e| {
             self.inner
-                .GetWaypoint(location.as_ffi(), project_to_road, lane_type as i32, e)
+                .GetWaypoint(location.as_ffi(), project_to_road, lane_type.repr, e)
         })?;
         Ok(Waypoint::from_cxx(ptr))
     }
@@ -256,8 +256,7 @@ impl Map {
         distance: f32,
     ) -> crate::Result<Option<Waypoint>> {
         let ptr = with_ffi_error("waypoint_xodr", |e| {
-            self.inner
-                .GetWaypointXODR(road_id.into(), lane_id.into(), distance, e)
+            self.inner.GetWaypointXODR(road_id, lane_id, distance, e)
         })?;
         Ok(Waypoint::from_cxx(ptr))
     }
@@ -365,7 +364,7 @@ impl Map {
     /// * `id` - Landmark identifier from OpenDRIVE
     pub fn landmarks_from_id(&self, id: &str) -> crate::Result<LandmarkList> {
         let ptr = with_ffi_error("landmarks_from_id", |e| {
-            self.inner.GetLandmarksFromId(id, e)
+            self.inner.GetLandmarksFromId(&make_string(id), e)
         })?;
         Ok(unsafe { LandmarkList::from_cxx(ptr).unwrap_unchecked() })
     }
@@ -393,7 +392,7 @@ impl Map {
     /// * `type_` - Landmark type (e.g., "1000001" for speed limit signs)
     pub fn all_landmarks_of_type(&self, type_: &str) -> crate::Result<LandmarkList> {
         let ptr = with_ffi_error("all_landmarks_of_type", |e| {
-            self.inner.GetAllLandmarksOfType(type_, e)
+            self.inner.GetAllLandmarksOfType(&make_string(type_), e)
         })?;
         Ok(unsafe { LandmarkList::from_cxx(ptr).unwrap_unchecked() })
     }
@@ -546,7 +545,7 @@ impl Map {
     /// This pre-processes the map geometry for faster loading.
     pub fn cook_in_memory_map(&self, path: &str) -> crate::Result<()> {
         with_ffi_error("cook_in_memory_map", |e| {
-            self.inner.CookInMemoryMap(path.to_string(), e)
+            self.inner.CookInMemoryMap(&make_string(path), e)
         })
     }
 }

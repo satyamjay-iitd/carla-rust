@@ -1,4 +1,3 @@
-use autocxx::WithinUniquePtr;
 use carla_sys::carla_rust::client::FfiEnvironmentObjectList;
 use cxx::UniquePtr;
 use derivative::Derivative;
@@ -30,7 +29,7 @@ impl EnvironmentObjectList {
         }
 
         unsafe {
-            let ptr = self.inner.get(index).within_unique_ptr();
+            let ptr = self.inner.get(index);
             EnvironmentObjectRef::from_cxx(ptr)
         }
     }

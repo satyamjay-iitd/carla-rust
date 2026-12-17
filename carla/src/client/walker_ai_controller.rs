@@ -205,7 +205,7 @@ impl WalkerAIController {
         if ptr.is_null() {
             Ok(None)
         } else {
-            Ok(Some(Location::from_ffi(ptr.as_ref().unwrap().clone())))
+            Ok(Some(Location::from_ffi(*ptr.as_ref().unwrap())))
         }
     }
 

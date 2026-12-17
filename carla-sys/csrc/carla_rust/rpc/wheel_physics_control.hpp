@@ -5,14 +5,13 @@
 #ifdef CARLA_VERSION_0100_PLUS
 
 #include <cstring>
+#include <memory>
 #include <vector>
 #include "carla/geom/Vector2D.h"
 #include "carla/geom/Vector3D.h"
 #include "carla/geom/Location.h"
 #include "carla_rust/geom.hpp"
-#ifdef CARLA_RUST_NATIVE_HEADERS
 #include "carla/rpc/WheelPhysicsControl.h"
-#endif
 
 namespace carla_rust {
 namespace rpc {
@@ -23,18 +22,19 @@ using carla::geom::Vector3D;
 using carla_rust::geom::FfiLocation;
 using carla_rust::geom::FfiVector3D;
 
-// The real WheelPhysicsControl on 0.10.0 is non-POD (contains std::vector).
-// We can't include the real header because csrc_compat_0100 shadows it with a
-// POD stub. So we define the wrapper with inline storage matching the real
-// 0.10.0 struct layout.
+// The real WheelPhysicsControl on 0.10.0+ is non-POD (contains std::vector), so the
+// wrapper stores its fields itself, with accessors, and converts to and from
+// CARLA's type.
 class FfiWheelPhysicsControl {
 public:
     FfiWheelPhysicsControl() = default;
 
-#ifdef CARLA_RUST_NATIVE_HEADERS
-    // Conversions to and from CARLA's own type. Only the C++ compile sees these: bindgen
-    // parses the 0.9.x-layout shim; the real type is renamed (see csrc_compat_0100).
-    explicit FfiWheelPhysicsControl(const carla::rpc::carla_rust_native_WheelPhysicsControl& n) {
+    static std::unique_ptr<FfiWheelPhysicsControl> make_unique() {
+        return std::make_unique<FfiWheelPhysicsControl>();
+    }
+
+    // Conversions to and from CARLA's own type.
+    explicit FfiWheelPhysicsControl(const carla::rpc::WheelPhysicsControl& n) {
         axle_type = n.axle_type;
         offset = n.offset;
         wheel_radius = n.wheel_radius;
@@ -75,8 +75,8 @@ public:
         velocity_ = n.velocity;
     }
 
-    carla::rpc::carla_rust_native_WheelPhysicsControl to_native() const {
-        carla::rpc::carla_rust_native_WheelPhysicsControl n;
+    carla::rpc::WheelPhysicsControl to_native() const {
+        carla::rpc::WheelPhysicsControl n;
         n.axle_type = axle_type;
         n.offset = offset;
         n.wheel_radius = wheel_radius;
@@ -117,7 +117,6 @@ public:
         n.velocity = velocity_;
         return n;
     }
-#endif
 
     // --- Scalar fields ---
     uint8_t axle_type = 0;
@@ -285,8 +284,8 @@ public:
 
 #else  // !CARLA_VERSION_0100_PLUS
 
-// On 0.9.x, WheelPhysicsControl is POD and used directly via generate_pod!.
-// No wrapper needed.
+// On 0.9.x, WheelPhysicsControl is plain data and used directly (crate::pod).
+// No wrapper needed; this placeholder only gives the name a definition.
 
 namespace carla_rust {
 namespace rpc {

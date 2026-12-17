@@ -13,8 +13,7 @@ keywords = ["carla", "simulator", "robotics", "autonomous-driving"]
 categories = ["api-bindings", "simulation", "game-development"]
 
 [dependencies]
-autocxx = "0.28.0"
-cxx = "1.0.119"
+cxx = "1.0.206"
 nalgebra = "0.34.1"
 carla-sys = { version = "0.15.1", path = "../carla-sys" }
 ndarray = "0.17"
@@ -61,3 +60,8 @@ build-prebuilt = ["carla-sys/build-prebuilt"]
 [package.metadata.docs.rs]
 no-default-features = true
 features = ["docs-only"]
+
+# CARLA 1.0 smoke test (physics, camera, telemetry, autopilot); telemetry is 1.0-only.
+[[example]]
+name = "smoke_10"
+required-features = ["carla-10"]

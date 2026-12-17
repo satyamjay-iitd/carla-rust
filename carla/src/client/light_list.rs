@@ -1,4 +1,3 @@
-use autocxx::WithinUniquePtr;
 use carla_sys::carla_rust::client::FfiLightList;
 use cxx::UniquePtr;
 use derivative::Derivative;
@@ -28,7 +27,7 @@ impl LightList {
         if index >= self.len() {
             return None;
         }
-        let ptr = self.inner.pin_mut().at(index).within_unique_ptr();
+        let ptr = self.inner.pin_mut().at(index);
         unsafe { LightMut::from_cxx(ptr) }
     }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include "carla/road/element/LaneMarking.h"
 
 namespace carla_rust {
@@ -22,7 +23,9 @@ public:
 
     double width() const { return inner_.width; }
 
-    FfiLaneMarking clone() const { return *this; }
+    std::unique_ptr<FfiLaneMarking> clone() const {
+        return std::make_unique<FfiLaneMarking>(*this);
+    }
 
 private:
     LaneMarking inner_;

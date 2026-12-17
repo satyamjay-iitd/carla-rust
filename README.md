@@ -152,33 +152,12 @@ This is a Cargo workspace with three crates:
 
 ## Troubleshooting
 
-### Build failed with clang >= 14 (on Ubuntu 22.04 or newer)
+### Build requirements
 
-Currently `carla-sys` requires LLVM/clang versions 11-13 due to autocxx compatibility.
-The build system automatically detects and configures a compatible version if available.
-
-**Supported LLVM versions:** 11, 12, 13
-**Unsupported LLVM versions:** 14 and newer
-
-**To fix:**
-
-1. Install a compatible LLVM version:
-   ```sh
-   sudo apt install clang-12 libclang-12-dev
-   ```
-
-2. The build script will automatically detect and configure it. If auto-detection
-   doesn't work, manually set these environment variables:
-   ```sh
-   export LLVM_CONFIG_PATH=/usr/bin/llvm-config-12
-   export LIBCLANG_PATH=/usr/lib/llvm-12/lib
-   export LIBCLANG_STATIC_PATH=/usr/lib/llvm-12/lib
-   export CLANG_PATH=/usr/bin/clang-12
-   ```
-
-**Note:** On systems with multiple LLVM versions, autocxx may default to a newer
-incompatible version. The build script automatically overrides this if it detects
-LLVM 11-13.
+`carla-sys` binds the CARLA C++ client with [cxx](https://cxx.rs): the bindings are
+hand-written bridges in `carla-sys/src/ffi/`, so the build needs only a C++ compiler
+(C++17 for 0.9.x, C++20 for 0.10/1.0). libclang is not needed. Recent GCC and clang both
+work; the code is checked with g++ 15 and clang 20.
 
 ### Building Prebuilt Libraries (Maintainers)
 

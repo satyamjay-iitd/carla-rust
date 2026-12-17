@@ -28,15 +28,16 @@ public:
 
     JuncId GetId() const { return inner_->GetId(); }
 
-    std::vector<FfiWaypointPair> GetWaypoints(Lane::LaneType type, FfiError& error) const {
-        return ffi_call(error, std::vector<FfiWaypointPair>(), [&]() {
+    std::unique_ptr<std::vector<FfiWaypointPair>> GetWaypoints(Lane::LaneType type,
+                                                               FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<FfiWaypointPair>(), [&]() {
             auto orig = inner_->GetWaypoints(type);
             std::vector<FfiWaypointPair> new_;
             for (const auto& pair : orig) {
                 new_.push_back(FfiWaypointPair(pair));
             }
             return new_;
-        });
+        }));
     }
 
     FfiBoundingBox GetBoundingBox(FfiError& error) const {

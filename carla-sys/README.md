@@ -1,10 +1,11 @@
 # carla-sys
 
 This crate provides Rust FFI bindings for CARLA simulator. It links to
-pre-built `libcarla_client` libraries and generates FFI bindings using
-[autocxx](https://github.com/google/autocxx). Additional C++ code in
-[csrc](csrc) directory replaces some classes and functions that cannot
-be correctly handled by autocxx.
+pre-built `libcarla_client` libraries and binds them with
+[cxx](https://cxx.rs). The C++ wrapper layer in [csrc](csrc) adapts CARLA's
+classes to shapes cxx can express, and the hand-written bridges in
+[src/ffi](src/ffi) declare it to Rust (one bridge per area; `types.rs` declares
+the shared types, `src/pod.rs` the plain-data structs passed by value).
 
 **Supported CARLA Versions:** 0.9.14, 0.9.16 (default: 0.9.16)
 
@@ -34,24 +35,8 @@ This section documents how to build prebuilt `libcarla_client` libraries for dis
 
 ### Prerequisites
 
-**LLVM/clang compatibility**: Building requires LLVM versions 11-13. LLVM 14+ is not supported due to autocxx compatibility issues.
-
-```bash
-# Install compatible LLVM version (Ubuntu/Debian)
-sudo apt install clang-13 libclang-13-dev
-
-# Or use LLVM 12 or 11
-sudo apt install clang-12 libclang-12-dev
-```
-
-The build script automatically detects compatible LLVM versions (preference order: 13, 12, 11). To manually override:
-
-```bash
-export LLVM_CONFIG_PATH=/usr/bin/llvm-config-13
-export LIBCLANG_PATH=/usr/lib/llvm-13/lib
-export LIBCLANG_STATIC_PATH=/usr/lib/llvm-13/lib
-export CLANG_PATH=/usr/bin/clang-13
-```
+A C++ compiler (C++17 for 0.9.x, C++20 for 0.10/1.0) and the CARLA build
+dependencies. libclang is not needed.
 
 ### Building from CARLA Source
 
@@ -70,7 +55,6 @@ export CARLA_DIR=/path/to/carla
 
 The script will:
 - Validate the CARLA installation
-- Check LLVM/clang compatibility
 - Build with the `build-prebuilt` feature
 - Display generated artifacts and next steps
 
@@ -96,7 +80,6 @@ cargo build --features build-prebuilt
 **The build-prebuilt feature**:
 - Compiles `libcarla_client` from CARLA source (requires CARLA_DIR)
 - Saves compiled library as tarball in `generated/` directory
-- Saves generated FFI bindings to `generated/bindings.rs`
 
 3. **Locate the generated artifacts**:
 
@@ -104,8 +87,7 @@ After a successful build, the following artifacts are created in `carla-sys/gene
 
 ```
 carla-sys/generated/
-├── libcarla_client.{VERSION}-{TARGET}.tar.zstd  # Prebuilt library tarball
-└── bindings.rs                                   # Generated FFI bindings
+└── libcarla_client.{VERSION}-{TARGET}.tar.zstd  # Prebuilt library tarball
 ```
 
 Example: `libcarla_client.0.9.14-x86_64-unknown-linux-gnu.tar.zstd`

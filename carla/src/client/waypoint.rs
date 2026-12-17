@@ -8,6 +8,7 @@ use crate::{
     },
 };
 use carla_sys::carla_rust::client::FfiWaypoint;
+use carla_sys::carla_rust::utils::make_string;
 use cxx::SharedPtr;
 use derivative::Derivative;
 use static_assertions::assert_impl_all;
@@ -98,7 +99,7 @@ impl Waypoint {
         doc = " in the Python API."
     )]
     pub fn road_id(&self) -> RoadId {
-        self.inner.GetRoadId().into()
+        self.inner.GetRoadId()
     }
 
     /// Returns the OpenDRIVE section ID.
@@ -119,7 +120,7 @@ impl Waypoint {
         doc = " in the Python API."
     )]
     pub fn section_id(&self) -> SectionId {
-        self.inner.GetSectionId().into()
+        self.inner.GetSectionId()
     }
 
     /// Returns the OpenDRIVE lane ID.
@@ -140,7 +141,7 @@ impl Waypoint {
         doc = " in the Python API."
     )]
     pub fn lane_id(&self) -> LaneId {
-        self.inner.GetLaneId().into()
+        self.inner.GetLaneId()
     }
 
     /// Returns the distance from the beginning of the road to this waypoint (in meters).
@@ -205,7 +206,7 @@ impl Waypoint {
         doc = " in the Python API."
     )]
     pub fn junction_id(&self) -> JuncId {
-        self.inner.GetJunctionId().into()
+        self.inner.GetJunctionId()
     }
 
     /// Returns `true` if this waypoint is inside a junction.
@@ -552,8 +553,12 @@ impl Waypoint {
         stop_at_junction: bool,
     ) -> crate::Result<LandmarkList> {
         let ptr = with_ffi_error("landmarks_of_type_in_distance", |e| {
-            self.inner
-                .GetLandmarksOfTypeInDistance(distance, filter_type, stop_at_junction, e)
+            self.inner.GetLandmarksOfTypeInDistance(
+                distance,
+                &make_string(filter_type),
+                stop_at_junction,
+                e,
+            )
         })?;
         Ok(unsafe { LandmarkList::from_cxx(ptr).unwrap_unchecked() })
     }

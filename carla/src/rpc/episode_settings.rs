@@ -1,5 +1,5 @@
-use autocxx::prelude::*;
 use carla_sys::carla_rust::rpc::FfiEpisodeSettings;
+use cxx::UniquePtr;
 
 /// Simulation configuration settings, Corresponds to [`carla.WorldSettings`](https://carla.readthedocs.io/en/0.9.14/python_api/#carla.WorldSettings) in the Python API.
 ///
@@ -91,7 +91,7 @@ impl EpisodeSettings {
             fixed_delta_seconds,
             substepping: from.substepping(),
             max_substep_delta_time: from.max_substep_delta_time(),
-            max_substeps: from.max_substeps().0 as u64,
+            max_substeps: from.max_substeps() as u64,
             max_culling_distance: from.max_culling_distance(),
             deterministic_ragdolls: from.deterministic_ragdolls(),
             tile_stream_distance: from.tile_stream_distance(),
@@ -115,13 +115,12 @@ impl EpisodeSettings {
             fixed_delta_seconds,
             self.substepping,
             self.max_substep_delta_time,
-            c_int(self.max_substeps as std::os::raw::c_int),
+            self.max_substeps as i32,
             self.max_culling_distance,
             self.deterministic_ragdolls,
             self.tile_stream_distance,
             self.actor_active_distance,
-        )
-        .within_unique_ptr();
+        );
 
         #[cfg(carla_0915)]
         settings
@@ -144,7 +143,7 @@ impl EpisodeSettings {
 
 impl Default for EpisodeSettings {
     fn default() -> Self {
-        let ffi = FfiEpisodeSettings::new().within_unique_ptr();
+        let ffi = FfiEpisodeSettings::new();
         Self::from_cxx(&ffi)
     }
 }

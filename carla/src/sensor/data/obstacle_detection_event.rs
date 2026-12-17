@@ -1,4 +1,8 @@
-use crate::{client::Actor, error::ffi::with_ffi_error, sensor::SensorData};
+use crate::{
+    client::Actor,
+    error::{ResourceError, ResourceType, ffi::with_ffi_error},
+    sensor::SensorData,
+};
 use carla_sys::carla_rust::sensor::data::FfiObstacleDetectionEvent;
 use cxx::SharedPtr;
 use derivative::Derivative;
@@ -20,7 +24,16 @@ impl ObstacleDetectionEvent {
 
     pub fn other_actor(&self) -> crate::Result<Actor> {
         let ptr = with_ffi_error("GetOtherActor", |e| self.inner.GetOtherActor(e))?;
-        Ok(unsafe { Actor::from_cxx(ptr).unwrap_unchecked() })
+        // The server can report an obstacle whose actor the client cannot resolve (for
+        // example one destroyed since the event); that is a null pointer, not an actor.
+        Actor::from_cxx(ptr).ok_or_else(|| {
+            ResourceError::NotFound {
+                resource_type: ResourceType::Actor,
+                identifier: "obstacle's other actor".to_string(),
+                context: None,
+            }
+            .into()
+        })
     }
 
     pub fn distance(&self) -> f32 {

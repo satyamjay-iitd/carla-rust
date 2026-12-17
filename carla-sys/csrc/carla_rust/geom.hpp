@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstring>
+#include <memory>
 #include <vector>
 #include "carla/geom/Transform.h"
 #include "carla/geom/Location.h"
@@ -254,7 +256,7 @@ public:
                                     in_bbox_to_world_transform.as_native());
     }
 
-    std::vector<FfiLocation> GetLocalVertices() const {
+    std::unique_ptr<std::vector<FfiLocation>> GetLocalVertices() const {
         auto orig = as_native().GetLocalVertices();
         std::vector<FfiLocation> new_;
 
@@ -262,10 +264,11 @@ public:
             new_.push_back(FfiLocation(std::move(loc)));
         }
 
-        return new_;
+        return std::make_unique<std::vector<FfiLocation>>(std::move(new_));
     }
 
-    std::vector<FfiLocation> GetWorldVertices(const FfiTransform& in_bbox_to_world_tr) const {
+    std::unique_ptr<std::vector<FfiLocation>> GetWorldVertices(
+        const FfiTransform& in_bbox_to_world_tr) const {
         auto orig = as_native().GetWorldVertices(in_bbox_to_world_tr.as_native());
         std::vector<FfiLocation> new_;
 
@@ -273,7 +276,7 @@ public:
             new_.push_back(FfiLocation(std::move(loc)));
         }
 
-        return new_;
+        return std::make_unique<std::vector<FfiLocation>>(std::move(new_));
     }
 
     const BoundingBox& as_native() const { return reinterpret_cast<const BoundingBox&>(*this); }

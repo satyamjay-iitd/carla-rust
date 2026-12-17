@@ -10,6 +10,7 @@ use crate::{
         VehicleWheelLocation,
     },
 };
+use carla_sys::carla_rust::utils::make_string;
 use carla_sys::{
     carla::traffic_manager::constants::Networking::TM_DEFAULT_PORT,
     carla_rust::client::{FfiActor, FfiVehicle},
@@ -763,7 +764,7 @@ impl Vehicle {
         })
     }
 
-    // TODO: Implement vehicle_bone_world_transforms() when autocxx can handle std::vector<Transform>
+    // TODO: Implement vehicle_bone_world_transforms() (return a std::vector<FfiTransform>; was blocked by autocxx)
     // /// Returns world transforms for all vehicle bones.
     // ///
     // /// **Available only in CARLA 0.9.16+**
@@ -842,7 +843,7 @@ impl Vehicle {
     )]
     pub fn enable_car_sim(&self, simfile_path: &str) -> crate::Result<()> {
         with_ffi_error("enable_car_sim", |e| {
-            self.inner.EnableCarSim(simfile_path, e);
+            self.inner.EnableCarSim(&make_string(simfile_path), e);
         })
     }
 
@@ -901,10 +902,10 @@ impl Vehicle {
             self.inner.EnableChronoPhysics(
                 max_substeps,
                 max_substep_delta_time,
-                vehicle_json,
-                powertrain_json,
-                tire_json,
-                base_json_path,
+                &make_string(vehicle_json),
+                &make_string(powertrain_json),
+                &make_string(tire_json),
+                &make_string(base_json_path),
                 e,
             );
         })

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits>
+#include <memory>
 #include "carla/rpc/EpisodeSettings.h"
 
 namespace carla_rust {
@@ -19,6 +21,20 @@ public:
         : inner_(synchronous_mode, no_rendering_mode, fixed_delta_seconds, substepping,
                  max_substep_delta_time, max_substeps, max_culling_distance, deterministic_ragdolls,
                  tile_stream_distance, actor_active_distance) {}
+
+    static std::unique_ptr<FfiEpisodeSettings> make_unique() {
+        return std::make_unique<FfiEpisodeSettings>();
+    }
+
+    static std::unique_ptr<FfiEpisodeSettings> make_unique(
+        bool synchronous_mode, bool no_rendering_mode, double fixed_delta_seconds, bool substepping,
+        double max_substep_delta_time, int max_substeps, float max_culling_distance,
+        bool deterministic_ragdolls, float tile_stream_distance, float actor_active_distance) {
+        return std::make_unique<FfiEpisodeSettings>(
+            synchronous_mode, no_rendering_mode, fixed_delta_seconds, substepping,
+            max_substep_delta_time, max_substeps, max_culling_distance, deterministic_ragdolls,
+            tile_stream_distance, actor_active_distance);
+    }
 
     const EpisodeSettings& inner() const { return inner_; }
 

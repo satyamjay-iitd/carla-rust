@@ -1,7 +1,7 @@
 //! Regression tests for the CARLA 0.10 C++ layer, which once compiled against 0.9.x-layout shims.
 //!
-//! carla-sys parses `csrc_compat_0100/` shims with autocxx, and until the C++ compile switched to
-//! CARLA's real headers, the shim layouts also reached libcarla_client: `physics_control()`
+//! carla-sys's old autocxx bindings parsed 0.9.x-layout shims, and until the C++ compile switched
+//! to CARLA's real headers, the shim layouts also reached libcarla_client: `physics_control()`
 //! returned hard-coded defaults (mass 1000 kg, no wheels), `apply_physics_control()` sent a shim
 //! struct that the server rejected with "container size overflow", and every `rpc::Command`
 //! (184 bytes in the shim, 264 in libcarla) crossed into `apply_batch` with the wrong stride.

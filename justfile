@@ -151,31 +151,6 @@ doc:
     CARLA_VERSION="${VERSION}" CARGO_TARGET_DIR="target/carla-${VERSION}" \
         cargo doc --no-deps --open
 
-# Regenerate bindings for all CARLA versions (downloads prebuilt packages)
-regen-bindings:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    echo "Regenerating bindings for all CARLA versions using prebuilt packages..."
-    echo ""
-
-    for VERSION in {{ versions }}; do
-        echo "=================================================="
-        echo "Regenerating bindings for CARLA ${VERSION}..."
-        echo "=================================================="
-
-        CARLA_VERSION="${VERSION}" CARGO_TARGET_DIR="target/carla-${VERSION}" \
-        cargo build -p carla-sys --features save-bindings --profile {{ profile }}
-
-        echo ""
-        echo "✓ Bindings saved: carla-sys/generated/bindings.${VERSION}.rs"
-        echo ""
-    done
-
-    echo "=================================================="
-    echo "All bindings regenerated successfully!"
-    echo "=================================================="
-
 # Build prebuilt package for a specific CARLA version (requires source dir and version)
 # Example: just build-prebuilt ~/carla 0.9.16
 build-prebuilt CARLA_SRC_DIR VERSION:
@@ -205,9 +180,8 @@ build-prebuilt CARLA_SRC_DIR VERSION:
 
     echo ""
     echo "✓ Prebuilt package created: carla-sys/generated/libcarla_client.{{ VERSION }}-$(rustc -vV | grep host | cut -d' ' -f2).tar.zstd"
-    echo "✓ Bindings saved: carla-sys/generated/bindings.{{ VERSION }}.rs"
 
-# Simulate docs.rs build (CARLA 0.10.0, docs-only feature, no bindings generation)
+# Simulate docs.rs build (CARLA 0.10.0, docs-only feature, no C++ compile)
 doc-docsrs:
     #!/usr/bin/env bash
     set -euo pipefail

@@ -26,14 +26,18 @@ using carla_rust::geom::FfiVector3D;
 
 #ifdef CARLA_VERSION_0100_PLUS
 
-// On 0.10.0, VehiclePhysicsControl from the compat shim has 0.9.x fields.
-// The FfiVehiclePhysicsControl wrapper provides the correct 0.10.0 API.
-// It stores the compat type internally but exposes 0.10.0 field names.
-// The actual 0.10.0 fields are stored directly in this wrapper class.
+// On 0.10.0+, the FfiVehiclePhysicsControl wrapper stores the fields of CARLA's
+// VehiclePhysicsControl itself, exposes them through accessors, and converts to and
+// from CARLA's type (to_native / the explicit constructor).
 class FfiVehiclePhysicsControl {
 public:
     FfiVehiclePhysicsControl() = default;
 
+    static std::unique_ptr<FfiVehiclePhysicsControl> make_unique() {
+        return std::make_unique<FfiVehiclePhysicsControl>();
+    }
+
+private:
     // --- Storage: 0.10.0 fields stored directly ---
     std::vector<Vector2D> torque_curve_ = {Vector2D(0.0f, 500.0f), Vector2D(5000.0f, 500.0f)};
     float max_torque_ = 300.0f;
@@ -67,6 +71,7 @@ public:
     std::vector<FfiWheelPhysicsControl> wheels_;
     bool use_sweep_wheel_collision_ = false;
 
+public:
     // --- Getters ---
     const std::vector<Vector2D>& torque_curve() const { return torque_curve_; }
     float max_torque() const { return max_torque_; }
@@ -153,12 +158,7 @@ public:
     void clear_wheels() { wheels_.clear(); }
     void push_wheel(const FfiWheelPhysicsControl& w) { wheels_.push_back(w); }
 
-    // Build the compat VehiclePhysicsControl for passing to the CARLA API.
-    // NOTE: This populates the compat shim struct which maps to the 0.9.x wire format.
-    // Actual 0.10.0 RPC communication will need further work on the serialization layer.
-#ifdef CARLA_RUST_NATIVE_HEADERS
-    // Conversions to and from CARLA's own type. Only the C++ compile sees these: bindgen
-    // parses the 0.9.x-layout shim, where carla::rpc::VehiclePhysicsControl has other fields.
+    // Conversions to and from CARLA's own type.
     explicit FfiVehiclePhysicsControl(const VehiclePhysicsControl& n) {
         torque_curve_ = n.torque_curve;
         max_torque_ = n.max_torque;
@@ -232,12 +232,6 @@ public:
     }
 
     VehiclePhysicsControl as_native() const { return to_native(); }
-#else
-    VehiclePhysicsControl as_native() const { return {}; }  // bindgen parse only
-#endif
-
-private:
-    // No inner_ on 0.10.0 - fields are stored directly above
 };
 
 #else  // !CARLA_VERSION_0100_PLUS
@@ -247,6 +241,27 @@ using carla::rpc::WheelPhysicsControl;
 class FfiVehiclePhysicsControl {
 public:
     FfiVehiclePhysicsControl() = default;
+
+    static std::unique_ptr<FfiVehiclePhysicsControl> make_unique() {
+        return std::make_unique<FfiVehiclePhysicsControl>();
+    }
+
+    static std::unique_ptr<FfiVehiclePhysicsControl> make_unique(
+        const std::vector<Vector2D>& in_torque_curve, float in_max_rpm, float in_moi,
+        float in_damping_rate_full_throttle, float in_damping_rate_zero_throttle_clutch_engaged,
+        float in_damping_rate_zero_throttle_clutch_disengaged, bool in_use_gear_autobox,
+        float in_gear_switch_time, float in_clutch_strength, float in_final_ratio,
+        std::vector<GearPhysicsControl>& in_forward_gears, float in_mass, float in_drag_coefficient,
+        FfiLocation& in_center_of_mass, const std::vector<Vector2D>& in_steering_curve,
+        std::vector<WheelPhysicsControl>& in_wheels, bool in_use_sweep_wheel_collision) {
+        return std::make_unique<FfiVehiclePhysicsControl>(
+            in_torque_curve, in_max_rpm, in_moi, in_damping_rate_full_throttle,
+            in_damping_rate_zero_throttle_clutch_engaged,
+            in_damping_rate_zero_throttle_clutch_disengaged, in_use_gear_autobox,
+            in_gear_switch_time, in_clutch_strength, in_final_ratio, in_forward_gears, in_mass,
+            in_drag_coefficient, in_center_of_mass, in_steering_curve, in_wheels,
+            in_use_sweep_wheel_collision);
+    }
 
     FfiVehiclePhysicsControl(
         const std::vector<Vector2D>& in_torque_curve, float in_max_rpm, float in_moi,

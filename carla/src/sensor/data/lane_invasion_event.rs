@@ -6,7 +6,6 @@
 use crate::{
     client::Actor, error::ffi::with_ffi_error, road::element::LaneMarking, sensor::SensorData,
 };
-use autocxx::prelude::*;
 use carla_sys::carla_rust::sensor::data::FfiLaneInvasionEvent;
 use cxx::SharedPtr;
 use derivative::Derivative;
@@ -160,7 +159,7 @@ impl LaneInvasionEvent {
         self.inner
             .GetCrossedLaneMarkings()
             .iter()
-            .map(|mark| (*mark).clone().within_unique_ptr())
+            .map(|mark| (*mark).clone())
             .map(|ptr| unsafe { LaneMarking::from_cxx(ptr).unwrap_unchecked() })
             .collect()
     }

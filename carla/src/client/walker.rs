@@ -5,7 +5,6 @@ use crate::{
     error::ffi::with_ffi_error,
     rpc::{WalkerBoneControlIn, WalkerBoneControlOut, WalkerControl},
 };
-use autocxx::WithinBox;
 use carla_sys::carla_rust::client::{FfiActor, FfiWalker};
 use cxx::SharedPtr;
 use derivative::Derivative;
@@ -381,9 +380,8 @@ impl Walker {
     /// ```
     pub fn get_bones_transform(&self) -> crate::Result<WalkerBoneControlOut> {
         with_ffi_error("get_bones_transform", |e| {
-            let mut ffi_bones = self.inner.GetBonesTransformFfi(e).within_box();
-            // ffi_bones is now Pin<Box<FfiWalkerBoneControlOut>>
-            WalkerBoneControlOut::from_ffi(ffi_bones.as_mut())
+            let mut ffi_bones = self.inner.GetBonesTransformFfi(e);
+            WalkerBoneControlOut::from_ffi(ffi_bones.pin_mut())
         })
     }
 

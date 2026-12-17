@@ -87,7 +87,7 @@ impl Landmark {
         doc = " in the Python API."
     )]
     pub fn transform(&self) -> Transform {
-        Transform::from_ffi(self.inner.GetTransform().clone())
+        Transform::from_ffi(*self.inner.GetTransform())
     }
 
     /// Returns the OpenDRIVE road ID.
@@ -108,7 +108,7 @@ impl Landmark {
         doc = " in the Python API."
     )]
     pub fn road_id(&self) -> RoadId {
-        self.inner.GetRoadId().into()
+        self.inner.GetRoadId()
     }
 
     /// Returns the distance from the beginning of the road.

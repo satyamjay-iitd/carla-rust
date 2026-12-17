@@ -40,7 +40,8 @@ public:
     size_t len() const { return inner_.size(); }
 
     std::unique_ptr<FfiVehicleLightStateElementRef> get(size_t index) const {
-        auto orig = inner_.at(index);
+        // A reference into inner_: the element ref borrows from this list.
+        const auto& orig = inner_.at(index);
         return std::make_unique<FfiVehicleLightStateElementRef>(orig);
     }
 

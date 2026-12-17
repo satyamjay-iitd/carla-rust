@@ -31,7 +31,9 @@ public:
 
     float to_float() const { return inner_.As<float>(); }
 
-    std::string to_string() const { return inner_.As<std::string>(); }
+    std::unique_ptr<std::string> to_string() const {
+        return std::make_unique<std::string>(inner_.As<std::string>());
+    }
 
     FfiColor to_color() const {
         auto orig = inner_.As<Color>();

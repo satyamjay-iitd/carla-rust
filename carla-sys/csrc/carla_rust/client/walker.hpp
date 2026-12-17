@@ -47,10 +47,10 @@ public:
     }
 
     // Wrapper version using FfiWalkerBoneControlOut
-    rpc::FfiWalkerBoneControlOut GetBonesTransformFfi(FfiError& error) const {
-        return ffi_call(error, rpc::FfiWalkerBoneControlOut(), [&]() {
+    std::unique_ptr<rpc::FfiWalkerBoneControlOut> GetBonesTransformFfi(FfiError& error) const {
+        return into_unique(ffi_call(error, rpc::FfiWalkerBoneControlOut(), [&]() {
             return rpc::FfiWalkerBoneControlOut::FromCpp(inner_->GetBonesTransform());
-        });
+        }));
     }
 
     void BlendPose(float blend, FfiError& error) const {

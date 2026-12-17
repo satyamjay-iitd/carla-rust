@@ -1,6 +1,6 @@
 use crate::geom::{FfiVector2D, Location, Vector2D};
-use autocxx::prelude::*;
 use carla_sys::carla_rust::rpc::FfiVehiclePhysicsControl;
+use cxx::UniquePtr;
 
 #[cfg(carla_0100)]
 use crate::{geom::Vector3D, rpc::WheelPhysicsControl, utils::IteratorExt};
@@ -120,7 +120,7 @@ impl VehiclePhysicsControl {
             .cloned()
             .collect_cxx_vector();
 
-        let mut ctrl = FfiVehiclePhysicsControl::new().within_unique_ptr();
+        let mut ctrl = FfiVehiclePhysicsControl::new();
         ctrl.pin_mut().set_torque_curve(&torque_curve);
         ctrl.pin_mut().set_max_torque(self.max_torque);
         ctrl.pin_mut().set_max_rpm(self.max_rpm);
@@ -172,7 +172,7 @@ impl VehiclePhysicsControl {
             Vector2D::from_ffi(std::mem::transmute::<
                 carla_sys::carla::geom::Vector2D,
                 FfiVector2D,
-            >(v.clone()))
+            >(*v))
         };
 
         let num_wheels = from.wheels_size();
@@ -203,7 +203,7 @@ impl VehiclePhysicsControl {
             transmission_efficiency: from.transmission_efficiency(),
             mass: from.mass(),
             drag_coefficient: from.drag_coefficient(),
-            center_of_mass: Location::from_ffi(from.center_of_mass().clone()),
+            center_of_mass: Location::from_ffi(from.center_of_mass()),
             chassis_width: from.chassis_width(),
             chassis_height: from.chassis_height(),
             downforce_coefficient: from.downforce_coefficient(),
@@ -352,7 +352,7 @@ impl VehiclePhysicsControl {
                 )
             })
             .collect_cxx_vector();
-        let mut center_of_mass = Box::pin(center_of_mass.into_ffi());
+        let mut center_of_mass = center_of_mass.into_ffi();
         let mut forward_gears = forward_gears.iter().cloned().collect_cxx_vector();
         let mut wheels = wheels.iter().cloned().collect_cxx_vector();
 
@@ -370,12 +370,11 @@ impl VehiclePhysicsControl {
             forward_gears.pin_mut(),
             mass,
             drag_coefficient,
-            center_of_mass.as_mut(),
+            &mut center_of_mass,
             &steering_curve,
             wheels.pin_mut(),
             use_sweep_wheel_collision,
         )
-        .within_unique_ptr()
     }
 
     pub fn from_cxx(from: &FfiVehiclePhysicsControl) -> Self {
@@ -387,7 +386,7 @@ impl VehiclePhysicsControl {
                     Vector2D::from_ffi(std::mem::transmute::<
                         carla_sys::carla::geom::Vector2D,
                         FfiVector2D,
-                    >(v.clone()))
+                    >(*v))
                 })
                 .collect(),
             max_rpm: from.max_rpm(),
@@ -404,7 +403,7 @@ impl VehiclePhysicsControl {
             forward_gears: from.forward_gears().iter().cloned().collect(),
             mass: from.mass(),
             drag_coefficient: from.drag_coefficient(),
-            center_of_mass: Location::from_ffi(from.center_of_mass().clone()),
+            center_of_mass: Location::from_ffi(from.center_of_mass()),
             steering_curve: from
                 .steering_curve()
                 .iter()
@@ -412,7 +411,7 @@ impl VehiclePhysicsControl {
                     Vector2D::from_ffi(std::mem::transmute::<
                         carla_sys::carla::geom::Vector2D,
                         FfiVector2D,
-                    >(v.clone()))
+                    >(*v))
                 })
                 .collect(),
             wheels: from.wheels().iter().cloned().collect(),

@@ -1,6 +1,5 @@
 use super::ActorBlueprint;
 use crate::error::ffi::with_ffi_error;
-use autocxx::prelude::*;
 use carla_sys::carla_rust::client::{FfiBlueprintLibrary, copy_actor_blueprint};
 use cxx::{SharedPtr, let_cxx_string};
 use derivative::Derivative;
@@ -139,7 +138,7 @@ impl BlueprintLibrary {
             let Some(actor_bp) = ptr.as_ref() else {
                 return Ok(None);
             };
-            let actor_bp = copy_actor_blueprint(actor_bp).within_unique_ptr();
+            let actor_bp = copy_actor_blueprint(actor_bp);
             Ok(Some(ActorBlueprint::from_cxx(actor_bp).unwrap_unchecked()))
         }
     }
@@ -159,7 +158,7 @@ impl BlueprintLibrary {
             let Some(actor_bp) = ptr.as_ref() else {
                 return Ok(None);
             };
-            let actor_bp = copy_actor_blueprint(actor_bp).within_unique_ptr();
+            let actor_bp = copy_actor_blueprint(actor_bp);
             Ok(Some(ActorBlueprint::from_cxx(actor_bp).unwrap_unchecked()))
         }
     }

@@ -39,11 +39,11 @@ private:
     VehicleTelemetryData data_;
 };
 
-#else  // Not CARLA_VERSION_0916 - create stub types for autocxx
+#else  // Not CARLA_VERSION_0916 - stub types so the bridges compile
 
 // Stub type for versions < 0.9.16
-// This allows autocxx to see the type name without failing,
-// but the type won't be used since it's not exposed in the API
+// The bridges declare the type name on every version, but it is not exposed in the
+// API here.
 struct FfiVehicleTelemetryData {
     // Empty stub - never instantiated
     uint8_t _unused;

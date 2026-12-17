@@ -45,13 +45,21 @@ public:
         ffi_call_void(error, [&]() { inner_->TurnOff(lights.inner()); });
     }
 
-    void SetActiveList(FfiLightList& lights, std::vector<bool>& active, FfiError& error) const {
-        ffi_call_void(error, [&]() { inner_->SetActive(lights.inner(), active); });
+    // cxx can't hold std::vector<bool>: one uint8_t (0 or 1) per light instead.
+    void SetActiveList(FfiLightList& lights, const std::vector<uint8_t>& active,
+                       FfiError& error) const {
+        ffi_call_void(error, [&]() {
+            std::vector<bool> active_(active.begin(), active.end());
+            inner_->SetActive(lights.inner(), active_);
+        });
     }
 
-    std::vector<bool> IsActiveList(FfiLightList& lights, FfiError& error) const {
-        return ffi_call(error, std::vector<bool>(),
-                        [&]() { return inner_->IsActive(lights.inner()); });
+    std::unique_ptr<std::vector<uint8_t>> IsActiveList(FfiLightList& lights,
+                                                       FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<uint8_t>(), [&]() {
+            auto active = inner_->IsActive(lights.inner());
+            return std::vector<uint8_t>(active.begin(), active.end());
+        }));
     }
 
     std::unique_ptr<FfiLightList> GetTurnedOnLights(FfiRpcLightGroup type, FfiError& error) const {
@@ -74,12 +82,28 @@ public:
         ffi_call_void(error, [&]() { inner_->SetColor(lights.inner(), color.as_builtin()); });
     }
 
-    void SetColorList2(FfiLightList& lights, std::vector<Color>& colors, FfiError& error) {
-        ffi_call_void(error, [&]() { inner_->SetColor(lights.inner(), colors); });
+    void SetColorList2(FfiLightList& lights, const std::vector<FfiColor>& colors,
+                       FfiError& error) {
+        ffi_call_void(error, [&]() {
+            std::vector<Color> colors_;
+            colors_.reserve(colors.size());
+            for (const auto& c : colors) {
+                colors_.push_back(Color(c.r, c.g, c.b, c.a));
+            }
+            inner_->SetColor(lights.inner(), colors_);
+        });
     }
 
-    std::vector<Color> GetColorList(std::vector<Light>& lights, FfiError& error) const {
-        return ffi_call(error, std::vector<Color>(), [&]() { return inner_->GetColor(lights); });
+    std::unique_ptr<std::vector<FfiColor>> GetColorList(FfiLightList& lights,
+                                                        FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<FfiColor>(), [&]() {
+            // Color and FfiColor share a layout; convert as FfiDVSEventArray::ToImage does.
+            std::vector<FfiColor> result;
+            for (auto& color : inner_->GetColor(lights.inner())) {
+                result.push_back(*reinterpret_cast<FfiColor*>(&color));
+            }
+            return result;
+        }));
     }
 
     void SetIntensityList1(FfiLightList& lights, float intensity, FfiError& error) const {
@@ -91,9 +115,10 @@ public:
         ffi_call_void(error, [&]() { inner_->SetIntensity(lights.inner(), intensities); });
     }
 
-    std::vector<float> GetIntensityList(FfiLightList& lights, FfiError& error) const {
-        return ffi_call(error, std::vector<float>(),
-                        [&]() { return inner_->GetIntensity(lights.inner()); });
+    std::unique_ptr<std::vector<float>> GetIntensityList(FfiLightList& lights,
+                                                         FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<float>(),
+                                    [&]() { return inner_->GetIntensity(lights.inner()); }));
     }
 
     void SetLightGroupList1(FfiLightList& lights, FfiRpcLightGroup group, FfiError& error) const {
@@ -103,7 +128,9 @@ public:
         });
     }
 
-    void SetLightGroupList2(FfiLightList& lights, std::vector<FfiRpcLightGroup>& groups,
+    // cxx can't put a shared enum in a std::vector: groups travel as their
+    // FfiRpcLightGroup values (uint8_t).
+    void SetLightGroupList2(FfiLightList& lights, const std::vector<uint8_t>& groups,
                             FfiError& error) const {
         ffi_call_void(error, [&]() {
             std::vector<LightGroup> groups_;
@@ -116,18 +143,19 @@ public:
         });
     }
 
-    std::vector<FfiRpcLightGroup> GetLightGroupList(FfiLightList& lights, FfiError& error) const {
-        return ffi_call(error, std::vector<FfiRpcLightGroup>(), [&]() {
+    std::unique_ptr<std::vector<uint8_t>> GetLightGroupList(FfiLightList& lights,
+                                                            FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<uint8_t>(), [&]() {
             auto groups = inner_->GetLightGroup(lights.inner());
 
-            std::vector<FfiRpcLightGroup> groups_;
+            std::vector<uint8_t> groups_;
 
             for (auto g : groups) {
-                groups_.push_back(static_cast<FfiRpcLightGroup>(g));
+                groups_.push_back(static_cast<uint8_t>(g));
             }
 
             return groups_;
-        });
+        }));
     }
 
     void SetLightStateList1(FfiLightList& lights, FfiClientLightState state,
@@ -143,9 +171,9 @@ public:
         });
     }
 
-    std::vector<FfiClientLightState> GetLightStateList(FfiLightList& lights,
-                                                       FfiError& error) const {
-        return ffi_call(error, std::vector<FfiClientLightState>(), [&]() {
+    std::unique_ptr<std::vector<FfiClientLightState>> GetLightStateList(FfiLightList& lights,
+                                                                        FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<FfiClientLightState>(), [&]() {
             auto orig = inner_->GetLightState(lights.inner());
             std::vector<FfiClientLightState> vec;
 
@@ -154,7 +182,7 @@ public:
             }
 
             return vec;
-        });
+        }));
     }
 
     FfiColor GetColor(uint32_t id, FfiError& error) const {

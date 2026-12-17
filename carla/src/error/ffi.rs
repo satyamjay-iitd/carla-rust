@@ -4,7 +4,6 @@
 //! boundary into structured Rust error types.
 
 use super::*;
-use autocxx::prelude::*;
 use carla_sys::carla_rust::client::FfiError;
 use std::time::Duration;
 
@@ -21,7 +20,7 @@ use std::time::Duration;
 /// # Examples
 ///
 /// ```ignore
-/// let mut error = FfiError::new().within_unique_ptr();
+/// let mut error = FfiError::new();
 /// // ... call C++ function that populates error ...
 /// check_ffi_error(error.as_ref().unwrap(), "load_world")?;
 /// ```
@@ -41,7 +40,7 @@ pub fn with_ffi_error<T, F>(operation: &str, f: F) -> Result<T>
 where
     F: FnOnce(std::pin::Pin<&mut FfiError>) -> T,
 {
-    let mut error = FfiError::new().within_unique_ptr();
+    let mut error = FfiError::new();
     let result = f(error.pin_mut());
     check_ffi_error(error.as_ref().unwrap(), operation)?;
     Ok(result)
