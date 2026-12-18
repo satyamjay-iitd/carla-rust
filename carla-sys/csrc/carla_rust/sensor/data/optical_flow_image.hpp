@@ -21,6 +21,11 @@ struct FfiOpticalFlowPixel {
 class FfiOpticalFlowImage {
 public:
     FfiOpticalFlowImage(SharedPtr<OpticalFlowImage>&& base) : inner_(std::move(base)) {}
+    ~FfiOpticalFlowImage() {}
+    FfiOpticalFlowImage(const FfiOpticalFlowImage&) = default;
+    FfiOpticalFlowImage(FfiOpticalFlowImage&&) = default;
+    FfiOpticalFlowImage& operator=(const FfiOpticalFlowImage&) = default;
+    FfiOpticalFlowImage& operator=(FfiOpticalFlowImage&&) = default;
 
     size_t GetWidth() const { return inner_->GetWidth(); }
 

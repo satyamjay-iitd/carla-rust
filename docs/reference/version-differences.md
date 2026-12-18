@@ -209,9 +209,10 @@ tests: `carla/tests/ffi_layout_0100.rs`, which run on every version.
 - **Wheel positions.** `WheelPhysicsControl::offset`, `location` and `old_location` read zero for
   every wheel (Python too); derive axle positions from the vehicle config instead.
 - **Physics control layout.** `VehiclePhysicsControl` and `WheelPhysicsControl` have new layouts.
-  autocxx parses 0.9.x-layout shims in `carla-sys/csrc_compat_0100/`; the C++ compile defines
-  `CARLA_RUST_NATIVE_HEADERS` so that everything handed to libcarla_client (physics controls and
-  `rpc::Command`, whose variant holds one) has the real layout. Before that, `physics_control()`
+  carla-sys compiles against the real 0.10/1.0 headers, and its physics bridge
+  (`carla-sys/src/ffi/physics.rs`, 0.10+ only; 0.9.x uses `physics_legacy.rs`) passes the
+  real types, so everything handed to libcarla_client (physics controls and `rpc::Command`,
+  whose variant holds one) has the real layout. Under the old autocxx bindings, before this was fixed, `physics_control()`
   returned defaults, `apply_physics_control()` failed with "container size overflow", and
   `rpc::Command` was 184 bytes against libcarla's 264.
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #ifdef CARLA_VERSION_0100_PLUS
 
@@ -12,6 +13,9 @@ namespace rpc {
 class FfiTextureColor {
 public:
     FfiTextureColor(uint32_t width, uint32_t height) : inner_(width, height) {}
+    static std::unique_ptr<FfiTextureColor> make_unique(uint32_t width, uint32_t height) {
+        return std::make_unique<FfiTextureColor>(width, height);
+    }
 
     uint32_t GetWidth() const { return inner_.GetWidth(); }
     uint32_t GetHeight() const { return inner_.GetHeight(); }
@@ -35,6 +39,9 @@ private:
 class FfiTextureFloatColor {
 public:
     FfiTextureFloatColor(uint32_t width, uint32_t height) : inner_(width, height) {}
+    static std::unique_ptr<FfiTextureFloatColor> make_unique(uint32_t width, uint32_t height) {
+        return std::make_unique<FfiTextureFloatColor>(width, height);
+    }
 
     uint32_t GetWidth() const { return inner_.GetWidth(); }
     uint32_t GetHeight() const { return inner_.GetHeight(); }

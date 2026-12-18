@@ -1,6 +1,5 @@
 use std::{marker::PhantomData, pin::Pin};
 
-use autocxx::WithinUniquePtr;
 use cxx::UniquePtr;
 
 use super::{Color, FloatColor};
@@ -88,7 +87,7 @@ unsafe impl TexturePixel for Color {
     type Ffi = carla_sys::carla_rust::rpc::FfiTextureColor;
 
     fn ffi_new(width: u32, height: u32) -> UniquePtr<Self::Ffi> {
-        Self::Ffi::new(width, height).within_unique_ptr()
+        Self::Ffi::new(width, height)
     }
 
     fn ffi_width(ffi: &Self::Ffi) -> u32 {
@@ -119,7 +118,7 @@ unsafe impl TexturePixel for FloatColor {
     type Ffi = carla_sys::carla_rust::rpc::FfiTextureFloatColor;
 
     fn ffi_new(width: u32, height: u32) -> UniquePtr<Self::Ffi> {
-        Self::Ffi::new(width, height).within_unique_ptr()
+        Self::Ffi::new(width, height)
     }
 
     fn ffi_width(ffi: &Self::Ffi) -> u32 {

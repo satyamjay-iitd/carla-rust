@@ -160,7 +160,7 @@ impl TrafficManager {
         actor_id: ActorId,
         remove_path: bool,
     ) -> crate::Result<()> {
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         with_ffi_error("remove_upload_path", |e| {
             self.inner
                 .pin_mut()
@@ -179,7 +179,7 @@ impl TrafficManager {
             vec
         });
 
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         with_ffi_error("update_upload_path", |e| {
             self.inner.pin_mut().UpdateUploadPath(&actor_id, &path, e)
         })
@@ -230,7 +230,7 @@ impl TrafficManager {
         actor_id: ActorId,
         remove_path: bool,
     ) -> crate::Result<()> {
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         with_ffi_error("remove_imported_route", |e| {
             self.inner
                 .pin_mut()
@@ -245,7 +245,7 @@ impl TrafficManager {
             vec
         });
 
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         with_ffi_error("update_imported_route", |e| {
             self.inner
                 .pin_mut()
@@ -1068,7 +1068,7 @@ impl TrafficManager {
     ///
     /// This provides access to the traffic manager's decision for the vehicle's next move.
     pub fn next_action(&mut self, actor_id: ActorId) -> crate::Result<Action> {
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         let ptr = with_ffi_error("next_action", |e| {
             self.inner.pin_mut().GetNextAction(&actor_id, e)
         })?;
@@ -1079,7 +1079,7 @@ impl TrafficManager {
     ///
     /// The action buffer contains the sequence of planned actions for the vehicle.
     pub fn action_buffer(&mut self, actor_id: ActorId) -> crate::Result<ActionBuffer> {
-        let actor_id = autocxx::c_uint(actor_id);
+        let actor_id: u32 = actor_id;
         let ptr = with_ffi_error("action_buffer", |e| {
             self.inner.pin_mut().GetActionBuffer(&actor_id, e)
         })?;

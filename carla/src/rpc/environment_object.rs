@@ -22,7 +22,7 @@ impl<'a> EnvironmentObjectRef<'a> {
     }
 
     pub fn transform(&self) -> Transform {
-        Transform::from_ffi(self.inner.transform().clone())
+        Transform::from_ffi(self.inner.transform())
     }
 
     pub fn bounding_box(&self) -> BoundingBox {

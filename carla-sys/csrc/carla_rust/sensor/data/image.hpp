@@ -75,6 +75,11 @@ using carla_rust::road::element::FfiLaneMarking;
 class FfiImage {
 public:
     FfiImage(SharedPtr<Image>&& base) : inner_(std::move(base)) {}
+    ~FfiImage() {}
+    FfiImage(const FfiImage&) = default;
+    FfiImage(FfiImage&&) = default;
+    FfiImage& operator=(const FfiImage&) = default;
+    FfiImage& operator=(FfiImage&&) = default;
 
     size_t GetWidth() const { return inner_->GetWidth(); }
 

@@ -2,8 +2,8 @@ use crate::{
     geom::{FfiVector2D, Location, Vector2D, Vector3D},
     utils::IteratorExt,
 };
-use autocxx::prelude::*;
 use carla_sys::carla_rust::rpc::FfiWheelPhysicsControl;
+use cxx::UniquePtr;
 
 /// Wheel physics control parameters for CARLA 0.10.0.
 ///
@@ -80,7 +80,7 @@ impl WheelPhysicsControl {
                     Vector2D::from_ffi(std::mem::transmute::<
                         carla_sys::carla::geom::Vector2D,
                         FfiVector2D,
-                    >(v.clone()))
+                    >(*v))
                 })
                 .collect(),
             suspension_axis: Vector3D::from_ffi(from.get_suspension_axis()),
@@ -105,7 +105,7 @@ impl WheelPhysicsControl {
     }
 
     pub fn to_cxx(&self) -> UniquePtr<FfiWheelPhysicsControl> {
-        let mut wheel = FfiWheelPhysicsControl::new().within_unique_ptr();
+        let mut wheel = FfiWheelPhysicsControl::new();
         wheel.pin_mut().set_axle_type(self.axle_type);
         wheel.pin_mut().set_offset(&self.offset.into_ffi());
         wheel.pin_mut().set_wheel_radius(self.wheel_radius);

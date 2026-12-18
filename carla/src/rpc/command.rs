@@ -50,7 +50,6 @@ use crate::{
         VehiclePhysicsControl, WalkerControl,
     },
 };
-use autocxx::WithinUniquePtr;
 use carla_sys::carla_rust::{client::FfiCommandBatch, geom::FfiVector3D};
 use cxx::UniquePtr;
 
@@ -274,7 +273,7 @@ impl Command {
                 parent,
                 do_after,
             } => {
-                let desc = blueprint.inner.MakeActorDescription().within_unique_ptr();
+                let desc = blueprint.inner.MakeActorDescription();
                 Batch::AddSpawnActor(
                     batch.pin_mut(),
                     desc,
@@ -283,7 +282,7 @@ impl Command {
                 );
 
                 if !do_after.is_empty() {
-                    let mut sub_batch = FfiCommandBatch::new().within_unique_ptr();
+                    let mut sub_batch = FfiCommandBatch::new();
                     for cmd in do_after {
                         cmd.add(&mut sub_batch);
                     }
@@ -396,15 +395,8 @@ impl Command {
                 actor_id,
                 light_state,
             } => {
-                // Extract the underlying uint32_t flag value from VehicleLightState
-                // VehicleLightState is actually VehicleLightState_LightState which has a .flag field
-                // But autocxx wraps it, so we need to access the underlying value
-                // For now, use a workaround by passing the POD type directly
-                unsafe {
-                    // SAFETY: VehicleLightState_LightState is a POD type containing just a flag field
-                    let flag_value = std::mem::transmute_copy::<_, u32>(light_state);
-                    Batch::AddSetVehicleLightState(batch.pin_mut(), *actor_id, flag_value);
-                }
+                // The C++ side takes the raw uint32_t flag set.
+                Batch::AddSetVehicleLightState(batch.pin_mut(), *actor_id, light_state.bits());
             }
             Self::ConsoleCommand { command } => {
                 // Convert String to CxxString

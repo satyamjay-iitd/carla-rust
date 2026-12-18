@@ -4,8 +4,10 @@ use crate::{
     rpc::{Command, CommandResponse, OpendriveGenerationParameters},
     traffic_manager::{TrafficManager, constants::Networking::TM_DEFAULT_PORT},
 };
-use autocxx::prelude::*;
-use carla_sys::carla_rust::client::{FfiClient, FfiCommandBatch, FfiError};
+use carla_sys::carla_rust::{
+    client::{FfiClient, FfiCommandBatch, FfiError},
+    utils::make_string,
+};
 use cxx::{UniquePtr, let_cxx_string};
 use derivative::Derivative;
 use static_assertions::assert_impl_all;
@@ -118,7 +120,7 @@ impl Client {
 
         let_cxx_string!(host_cxx = host);
         let worker_threads = worker_threads.into().unwrap_or(0);
-        let mut error = FfiError::new().within_unique_ptr();
+        let mut error = FfiError::new();
         let client_ptr = FfiClient::Create(&host_cxx, port, worker_threads, error.pin_mut());
         if client_ptr.is_null() {
             let msg = error.message();
@@ -260,7 +262,8 @@ impl Client {
     /// Returns an error if the map cannot be loaded.
     pub fn load_world_opt(&self, map_name: &str, reset_settings: bool) -> crate::Result<World> {
         let world = with_ffi_error("load_world", |e| {
-            self.inner.LoadWorld(map_name, reset_settings, e)
+            self.inner
+                .LoadWorld(&make_string(map_name), reset_settings, e)
         })?;
         Ok(unsafe { World::from_cxx(world).unwrap_unchecked() })
     }
@@ -320,7 +323,8 @@ impl Client {
         reset_settings: bool,
     ) -> crate::Result<World> {
         let world = with_ffi_error("load_world_if_different", |e| {
-            self.inner.LoadWorldIfDifferent(map_name, reset_settings, e)
+            self.inner
+                .LoadWorldIfDifferent(&make_string(map_name), reset_settings, e)
         })?;
         Ok(unsafe { World::from_cxx(world).unwrap_unchecked() })
     }
@@ -373,7 +377,7 @@ impl Client {
     ) -> crate::Result<World> {
         let world = with_ffi_error("generate_open_drive_world", |e| {
             self.inner
-                .GenerateOpenDriveWorld(opendrive, params, reset_settings, e)
+                .GenerateOpenDriveWorld(&make_string(opendrive), params, reset_settings, e)
         })?;
         Ok(unsafe { World::from_cxx(world).unwrap_unchecked() })
     }
@@ -454,7 +458,9 @@ impl Client {
     /// `true` if the folder was set successfully, `false` otherwise
     pub fn set_files_base_folder(&mut self, path: &str) -> crate::Result<bool> {
         with_ffi_error("set_files_base_folder", |e| {
-            self.inner.pin_mut().SetFilesBaseFolder(path.to_string(), e)
+            self.inner
+                .pin_mut()
+                .SetFilesBaseFolder(&make_string(path), e)
         })
     }
 
@@ -476,7 +482,8 @@ impl Client {
     /// List of required file names
     pub fn get_required_files(&self, folder: &str, download: bool) -> crate::Result<Vec<String>> {
         let files = with_ffi_error("get_required_files", |e| {
-            self.inner.GetRequiredFiles(folder.to_string(), download, e)
+            self.inner
+                .GetRequiredFiles(&make_string(folder), download, e)
         })?;
         Ok(files.iter().map(|s| s.to_string()).collect())
     }
@@ -494,7 +501,7 @@ impl Client {
     /// Returns an error if the file request fails.
     pub fn request_file(&self, name: &str) -> crate::Result<()> {
         with_ffi_error("request_file", |e| {
-            self.inner.RequestFile(name.to_string(), e)
+            self.inner.RequestFile(&make_string(name), e)
         })
     }
 
@@ -538,7 +545,7 @@ impl Client {
         with_ffi_error("start_recorder", |e| {
             self.inner
                 .pin_mut()
-                .StartRecorder(filename, additional_data, e)
+                .StartRecorder(&make_string(filename), additional_data, e)
                 .to_string()
         })
     }
@@ -602,7 +609,7 @@ impl Client {
         with_ffi_error("show_recorder_file_info", |e| {
             self.inner
                 .pin_mut()
-                .ShowRecorderFileInfo(filename, show_all, e)
+                .ShowRecorderFileInfo(&make_string(filename), show_all, e)
                 .to_string()
         })
     }
@@ -651,7 +658,7 @@ impl Client {
         with_ffi_error("show_recorder_collisions", |e| {
             self.inner
                 .pin_mut()
-                .ShowRecorderCollisions(filename, category1 as i8, category2 as i8, e)
+                .ShowRecorderCollisions(&make_string(filename), category1 as i8, category2 as i8, e)
                 .to_string()
         })
     }
@@ -695,7 +702,12 @@ impl Client {
         with_ffi_error("show_recorder_actors_blocked", |e| {
             self.inner
                 .pin_mut()
-                .ShowRecorderActorsBlocked(filename, min_time as f64, min_distance as f64, e)
+                .ShowRecorderActorsBlocked(
+                    &make_string(filename),
+                    min_time as f64,
+                    min_distance as f64,
+                    e,
+                )
                 .to_string()
         })
     }
@@ -747,7 +759,7 @@ impl Client {
             self.inner
                 .pin_mut()
                 .ReplayFile(
-                    filename,
+                    &make_string(filename),
                     start_time as f64,
                     duration as f64,
                     follow_id,
@@ -912,7 +924,7 @@ impl Client {
     /// # Ok::<(), carla::error::CarlaError>(())
     /// ```
     pub fn apply_batch(&mut self, commands: Vec<Command>, do_tick_cue: bool) -> crate::Result<()> {
-        let mut batch = FfiCommandBatch::new().within_unique_ptr();
+        let mut batch = FfiCommandBatch::new();
 
         for command in &commands {
             command.add(&mut batch);
@@ -984,7 +996,7 @@ impl Client {
         commands: Vec<Command>,
         do_tick_cue: bool,
     ) -> crate::Result<Vec<CommandResponse>> {
-        let mut batch = FfiCommandBatch::new().within_unique_ptr();
+        let mut batch = FfiCommandBatch::new();
 
         for command in &commands {
             command.add(&mut batch);

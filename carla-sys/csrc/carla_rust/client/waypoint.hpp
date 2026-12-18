@@ -42,7 +42,7 @@ public:
 
     double GetDistance() const noexcept { return inner_->GetDistance(); }
 
-    const FfiTransform GetTransform() const noexcept {
+    FfiTransform GetTransform() const noexcept {
         auto trans = inner_->GetTransform();
         return FfiTransform(std::move(trans));
     }
@@ -151,12 +151,12 @@ public:
     }
 
     std::unique_ptr<FfiLandmarkList> GetLandmarksOfTypeInDistance(double distance,
-                                                                  std::string filter_type,
+                                                                  const std::string& filter_type,
                                                                   bool stop_at_junction,
                                                                   FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiLandmarkList>(nullptr), [&]() {
-            auto orig = inner_->GetLandmarksOfTypeInDistance(distance, std::move(filter_type),
-                                                             stop_at_junction);
+            auto orig =
+                inner_->GetLandmarksOfTypeInDistance(distance, filter_type, stop_at_junction);
             return std::make_unique<FfiLandmarkList>(std::move(orig));
         });
     }

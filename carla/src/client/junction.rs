@@ -69,7 +69,7 @@ impl Junction {
         doc = " in the Python API."
     )]
     pub fn id(&self) -> JuncId {
-        self.inner.GetId().into()
+        self.inner.GetId()
     }
 
     /// Returns pairs of waypoints defining possible paths through the junction.

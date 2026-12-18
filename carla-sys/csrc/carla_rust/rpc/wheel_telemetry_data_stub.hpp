@@ -1,7 +1,8 @@
 #pragma once
 
 // Stub header for WheelTelemetryData in CARLA versions < 0.9.16
-// This provides a compatible stub type for autocxx when the actual type doesn't exist
+// The cxx bridges name this type on every version; this stub lets them compile where it
+// doesn't exist.
 
 #if !defined(CARLA_VERSION_0916) && !defined(CARLA_VERSION_10)
 
@@ -11,7 +12,7 @@ namespace carla {
 namespace rpc {
 
 // Stub struct for WheelTelemetryData
-// Never actually used - just allows autocxx generate_pod! to succeed
+// Never actually used at runtime.
 struct WheelTelemetryData {
     float tire_friction;
     float lat_slip;

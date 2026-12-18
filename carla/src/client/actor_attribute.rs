@@ -30,7 +30,7 @@ impl ActorAttributeValue {
 
         Some(match self.type_() {
             T::Bool => self.inner.to_bool().into(),
-            T::Int => self.inner.to_int().0.into(),
+            T::Int => self.inner.to_int().into(),
             T::Float => self.inner.to_float().into(),
             T::String => self.inner.to_string().to_string().into(),
             T::RGBColor => self.inner.to_color().into(),
@@ -54,7 +54,7 @@ impl ActorAttributeValue {
     /// Returns the value as an `i32`, or `None` if the attribute type is not `Int`.
     pub fn as_int(&self) -> Option<c_int> {
         if self.type_() == ActorAttributeType::Int {
-            Some(self.inner.to_int().0)
+            Some(self.inner.to_int())
         } else {
             None
         }

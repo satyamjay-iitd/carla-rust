@@ -16,6 +16,8 @@
 #include "carla/rpc/WalkerControl.h"
 #include "../geom.hpp"
 #include "../rpc/vehicle_physics_control.hpp"
+#include <memory>
+#include <string>
 #include <vector>
 
 namespace carla_rust {
@@ -40,15 +42,23 @@ class FfiCommandBatch {
 public:
     FfiCommandBatch() = default;
 
+    static std::unique_ptr<FfiCommandBatch> make_unique() {
+        return std::make_unique<FfiCommandBatch>();
+    }
+
     // Spawn actor
-    void AddSpawnActor(ActorDescription&& description, const geom::FfiTransform& transform,
-                       uint32_t parent_id) {
+    // `description` is consumed (moved into the command), as the former
+    // `ActorDescription&&` parameter was.
+    void AddSpawnActor(std::unique_ptr<ActorDescription> description,
+                       const geom::FfiTransform& transform, uint32_t parent_id) {
+        if (!description)
+            return;
         if (parent_id == 0) {
             commands_.emplace_back(
-                Command::SpawnActor{std::move(description), transform.as_native()});
+                Command::SpawnActor{std::move(*description), transform.as_native()});
         } else {
             commands_.emplace_back(
-                Command::SpawnActor{std::move(description), transform.as_native(), parent_id});
+                Command::SpawnActor{std::move(*description), transform.as_native(), parent_id});
         }
     }
 
@@ -179,13 +189,19 @@ public:
     }
 
     // Get the accumulated commands (consumes the batch)
-    std::vector<Command> TakeCommands() { return std::move(commands_); }
+    std::vector<Command> TakeCommands() {
+        return std::move(commands_);
+    }
 
     // Get the number of commands in the batch
-    size_t Size() const { return commands_.size(); }
+    size_t Size() const {
+        return commands_.size();
+    }
 
     // Clear all commands
-    void Clear() { commands_.clear(); }
+    void Clear() {
+        commands_.clear();
+    }
 
 private:
     std::vector<Command> commands_;
@@ -195,7 +211,9 @@ private:
 struct FfiCommandResponse {
     bool HasError() const { return has_error_; }
 
-    std::string GetErrorMessage() const { return error_message_; }
+    std::unique_ptr<std::string> GetErrorMessage() const {
+        return std::make_unique<std::string>(error_message_);
+    }
 
     uint32_t GetActorId() const { return actor_id_; }
 

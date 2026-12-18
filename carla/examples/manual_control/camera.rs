@@ -402,12 +402,7 @@ impl CameraManager {
         // Spawn sensor attached to vehicle
         let sensor_actor = world
             .world
-            .spawn_actor_opt(
-                &sensor_bp,
-                &transform,
-                Some(player),
-                attachment_type.clone(),
-            )
+            .spawn_actor_opt(&sensor_bp, &transform, Some(player), *attachment_type)
             .map_err(|e| eyre!("Failed to spawn sensor: {:?}", e))?;
 
         let sensor =

@@ -51,9 +51,9 @@ public:
 
     double GetT() const { return inner_->GetT(); }
 
-    std::string GetId() const { return inner_->GetId(); }
+    std::unique_ptr<std::string> GetId() const { return into_unique(inner_->GetId()); }
 
-    std::string GetName() const { return inner_->GetName(); }
+    std::unique_ptr<std::string> GetName() const { return into_unique(inner_->GetName()); }
 
     bool IsDynamic() const { return inner_->IsDynamic(); }
 
@@ -61,21 +61,21 @@ public:
 
     double GetZOffset() const { return inner_->GetZOffset(); }
 
-    std::string GetCountry() const { return inner_->GetCountry(); }
+    std::unique_ptr<std::string> GetCountry() const { return into_unique(inner_->GetCountry()); }
 
-    std::string GetType() const { return inner_->GetType(); }
+    std::unique_ptr<std::string> GetType() const { return into_unique(inner_->GetType()); }
 
-    std::string GetSubType() const { return inner_->GetSubType(); }
+    std::unique_ptr<std::string> GetSubType() const { return into_unique(inner_->GetSubType()); }
 
     double GetValue() const { return inner_->GetValue(); }
 
-    std::string GetUnit() const { return inner_->GetUnit(); }
+    std::unique_ptr<std::string> GetUnit() const { return into_unique(inner_->GetUnit()); }
 
     double GetHeight() const { return inner_->GetHeight(); }
 
     double GetWidth() const { return inner_->GetWidth(); }
 
-    std::string GetText() const { return inner_->GetText(); }
+    std::unique_ptr<std::string> GetText() const { return into_unique(inner_->GetText()); }
 
     double GethOffset() const { return inner_->GethOffset(); }
 

@@ -362,9 +362,9 @@ public:
         });
     }
 
-    std::vector<std::string> GetNamesOfAllObjects(FfiError& error) const {
-        return ffi_call(error, std::vector<std::string>(),
-                        [&]() { return inner_.GetNamesOfAllObjects(); });
+    std::unique_ptr<std::vector<std::string>> GetNamesOfAllObjects(FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<std::string>(),
+                                    [&]() { return inner_.GetNamesOfAllObjects(); }));
     }
 
     std::shared_ptr<FfiActor> GetActor(uint32_t id, FfiError& error) const {

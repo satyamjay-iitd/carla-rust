@@ -1,17 +1,18 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 #include "carla_rust/rpc/gear_physics_control_compat.hpp"
+
+// The full header rather than a forward declaration: on 0.10/1.0 the type is the
+// csrc_compat_0100 shim, which the C++ compile puts in an inline namespace.
+#include "carla/rpc/WheelPhysicsControl.h"
 
 namespace carla {
 namespace geom {
 class Vector2D;
 }
-
-namespace rpc {
-class WheelPhysicsControl;
-}  // namespace rpc
 }  // namespace carla
 
 namespace carla_rust {
@@ -53,36 +54,36 @@ private:
 //     return std::shared_ptr<T>(pq, pq.get()->get());
 // }
 
-std::vector<uint8_t> new_uint8_t_vector() {
-    return std::vector<uint8_t>();
+inline std::unique_ptr<std::vector<uint8_t>> new_uint8_t_vector() {
+    return std::make_unique<std::vector<uint8_t>>();
 }
 
-std::vector<uint32_t> new_uint32_t_vector() {
-    return std::vector<uint32_t>();
+inline std::unique_ptr<std::vector<uint32_t>> new_uint32_t_vector() {
+    return std::make_unique<std::vector<uint32_t>>();
 }
 
-std::vector<uint64_t> new_uint64_t_vector() {
-    return std::vector<uint64_t>();
+inline std::unique_ptr<std::vector<uint64_t>> new_uint64_t_vector() {
+    return std::make_unique<std::vector<uint64_t>>();
 }
 
-std::vector<Vector2D> new_vector_2d_vector() {
-    return std::vector<Vector2D>{};
+inline std::unique_ptr<std::vector<Vector2D>> new_vector_2d_vector() {
+    return std::make_unique<std::vector<Vector2D>>();
 }
 
-std::vector<FfiLocation> new_ffi_location_vector() {
-    return std::vector<FfiLocation>{};
+inline std::unique_ptr<std::vector<FfiLocation>> new_ffi_location_vector() {
+    return std::make_unique<std::vector<FfiLocation>>();
 }
 
-std::vector<GearPhysicsControl> new_gear_physics_control_vector() {
-    return std::vector<GearPhysicsControl>{};
+inline std::unique_ptr<std::vector<GearPhysicsControl>> new_gear_physics_control_vector() {
+    return std::make_unique<std::vector<GearPhysicsControl>>();
 }
 
-std::vector<WheelPhysicsControl> new_wheel_physics_control_vector() {
-    return std::vector<WheelPhysicsControl>{};
+inline std::unique_ptr<std::vector<WheelPhysicsControl>> new_wheel_physics_control_vector() {
+    return std::make_unique<std::vector<WheelPhysicsControl>>();
 }
 
-std::vector<float> new_float_vector() {
-    return std::vector<float>{};
+inline std::unique_ptr<std::vector<float>> new_float_vector() {
+    return std::make_unique<std::vector<float>>();
 }
 
 // std::vector<std::shared_ptr<FfiActor>> new_ffi_actor_vector() {

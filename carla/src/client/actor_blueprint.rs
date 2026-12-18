@@ -1,6 +1,6 @@
-use autocxx::prelude::*;
 use carla_sys::{
-    carla::client::ActorBlueprint as FfiActorBlueprint, carla_rust::client::copy_actor_blueprint,
+    carla::client::ActorBlueprint as FfiActorBlueprint,
+    carla_rust::{client::copy_actor_blueprint, utils::make_string},
 };
 use cxx::{UniquePtr, let_cxx_string};
 use derivative::Derivative;
@@ -147,7 +147,7 @@ impl ActorBlueprint {
             return false;
         }
         let_cxx_string!(id = id);
-        self.inner.pin_mut().SetAttribute(&id, value);
+        self.inner.pin_mut().SetAttribute(&id, &make_string(value));
         true
     }
 
@@ -173,7 +173,7 @@ impl ActorBlueprint {
 
 impl Clone for ActorBlueprint {
     fn clone(&self) -> Self {
-        let clone = copy_actor_blueprint(&self.inner).within_unique_ptr();
+        let clone = copy_actor_blueprint(&self.inner);
         Self { inner: clone }
     }
 }

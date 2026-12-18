@@ -38,11 +38,11 @@ public:
 
     const std::string& GetOpenDrive() const noexcept { return inner_->GetOpenDrive(); }
 
-    FfiTransformList GetRecommendedSpawnPoints(FfiError& error) const {
-        return ffi_call(error, FfiTransformList(), [&]() {
+    std::unique_ptr<FfiTransformList> GetRecommendedSpawnPoints(FfiError& error) const {
+        return into_unique(ffi_call(error, FfiTransformList(), [&]() {
             auto orig = inner_->GetRecommendedSpawnPoints();
             return FfiTransformList(std::move(orig));
-        });
+        }));
     }
 
     std::shared_ptr<FfiWaypoint> GetWaypoint(const FfiLocation& location, bool project_to_road,
@@ -69,8 +69,8 @@ public:
         });
     }
 
-    std::vector<FfiWaypointPair> GetTopology(FfiError& error) const {
-        return ffi_call(error, std::vector<FfiWaypointPair>(), [&]() {
+    std::unique_ptr<std::vector<FfiWaypointPair>> GetTopology(FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<FfiWaypointPair>(), [&]() {
             auto topology = inner_->GetTopology();
             std::vector<FfiWaypointPair> result;
             result.reserve(topology.size());
@@ -78,7 +78,7 @@ public:
                 result.push_back(FfiWaypointPair(pair));
             }
             return result;
-        });
+        }));
     }
 
     std::unique_ptr<FfiWaypointList> GenerateWaypoints(double distance, FfiError& error) const {
@@ -109,8 +109,8 @@ public:
         });
     }
 
-    std::vector<FfiLocation> GetAllCrosswalkZones(FfiError& error) const {
-        return ffi_call(error, std::vector<FfiLocation>(), [&]() {
+    std::unique_ptr<std::vector<FfiLocation>> GetAllCrosswalkZones(FfiError& error) const {
+        return into_unique(ffi_call(error, std::vector<FfiLocation>(), [&]() {
             auto zones = inner_->GetAllCrosswalkZones();
             std::vector<FfiLocation> result;
             result.reserve(zones.size());
@@ -118,10 +118,10 @@ public:
                 result.push_back(FfiLocation(std::move(loc)));
             }
             return result;
-        });
+        }));
     }
 
-    void CookInMemoryMap(std::string path, FfiError& error) const {
+    void CookInMemoryMap(const std::string& path, FfiError& error) const {
         ffi_call_void(error, [&]() { inner_->CookInMemoryMap(path); });
     }
 
@@ -147,17 +147,18 @@ public:
         });
     }
 
-    std::unique_ptr<FfiLandmarkList> GetLandmarksFromId(std::string id, FfiError& error) const {
+    std::unique_ptr<FfiLandmarkList> GetLandmarksFromId(const std::string& id,
+                                                        FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiLandmarkList>(nullptr), [&]() {
-            auto orig = inner_->GetLandmarksFromId(std::move(id));
+            auto orig = inner_->GetLandmarksFromId(id);
             return std::make_unique<FfiLandmarkList>(std::move(orig));
         });
     }
 
-    std::unique_ptr<FfiLandmarkList> GetAllLandmarksOfType(std::string type,
+    std::unique_ptr<FfiLandmarkList> GetAllLandmarksOfType(const std::string& type,
                                                            FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiLandmarkList>(nullptr), [&]() {
-            auto orig = inner_->GetAllLandmarksOfType(std::move(type));
+            auto orig = inner_->GetAllLandmarksOfType(type);
             return std::make_unique<FfiLandmarkList>(std::move(orig));
         });
     }

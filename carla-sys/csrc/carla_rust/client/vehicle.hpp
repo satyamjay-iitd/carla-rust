@@ -18,6 +18,7 @@
 #endif
 #include "carla/client/TrafficLight.h"
 #include "carla_rust/client/traffic_light.hpp"
+#include "carla_rust/client/transform_list.hpp"
 #include "carla_rust/client/result.hpp"
 #include "carla_rust/rpc/vehicle_physics_control.hpp"
 #include "carla_rust/rpc/vehicle_telemetry_data.hpp"
@@ -61,11 +62,8 @@ public:
                              FfiError& error) const {
 #if !defined(CARLA_VERSION_0100_PLUS)
         ffi_call_void(error, [&]() { inner_->ApplyPhysicsControl(physics_control.as_native()); });
-#elif defined(CARLA_RUST_NATIVE_HEADERS)
-        ffi_call_void(error, [&]() { inner_->ApplyPhysicsControl(physics_control.to_native()); });
 #else
-        (void)physics_control;
-        (void)error;  // bindgen parse only; never compiled into the library
+        ffi_call_void(error, [&]() { inner_->ApplyPhysicsControl(physics_control.to_native()); });
 #endif
     }
 
@@ -107,10 +105,8 @@ public:
 
     std::unique_ptr<FfiVehiclePhysicsControl> GetPhysicsControl(FfiError& error) const {
         return ffi_call(error, std::unique_ptr<FfiVehiclePhysicsControl>(nullptr), [&]() {
-#if defined(CARLA_VERSION_0100_PLUS) && defined(CARLA_RUST_NATIVE_HEADERS)
+#if defined(CARLA_VERSION_0100_PLUS)
             return std::make_unique<FfiVehiclePhysicsControl>(inner_->GetPhysicsControl());
-#elif defined(CARLA_VERSION_0100_PLUS)
-            return std::make_unique<FfiVehiclePhysicsControl>();  // bindgen parse only
 #else
             auto orig = inner_->GetPhysicsControl();
             return std::make_unique<FfiVehiclePhysicsControl>(std::move(orig));
@@ -178,9 +174,10 @@ public:
         return ffi_call(error, 0.0f, [&]() { return inner_->GetWheelPitchAngle(wheel_location); });
     }
 
-    std::vector<carla::geom::Transform> GetVehicleBoneWorldTransforms(FfiError& error) const {
-        return ffi_call(error, std::vector<carla::geom::Transform>(),
-                        [&]() { return inner_->GetVehicleBoneWorldTransforms(); });
+    std::unique_ptr<FfiTransformList> GetVehicleBoneWorldTransforms(FfiError& error) const {
+        return into_unique(
+            FfiTransformList(ffi_call(error, std::vector<carla::geom::Transform>(),
+                                      [&]() { return inner_->GetVehicleBoneWorldTransforms(); })));
     }
 
 #endif
@@ -192,8 +189,8 @@ public:
     }
 #endif
 
-    void EnableCarSim(std::string simfile_path, FfiError& error) const {
-        ffi_call_void(error, [&]() { inner_->EnableCarSim(std::move(simfile_path)); });
+    void EnableCarSim(const std::string& simfile_path, FfiError& error) const {
+        ffi_call_void(error, [&]() { inner_->EnableCarSim(simfile_path); });
     }
 
     void UseCarSimRoad(bool enabled, FfiError& error) const {
@@ -201,13 +198,12 @@ public:
     }
 
     void EnableChronoPhysics(uint64_t MaxSubsteps, float MaxSubstepDeltaTime,
-                             std::string VehicleJSON, std::string PowertrainJSON,
-                             std::string TireJSON, std::string BaseJSONPath,
+                             const std::string& VehicleJSON, const std::string& PowertrainJSON,
+                             const std::string& TireJSON, const std::string& BaseJSONPath,
                              FfiError& error) const {
         ffi_call_void(error, [&]() {
-            inner_->EnableChronoPhysics(MaxSubsteps, MaxSubstepDeltaTime, std::move(VehicleJSON),
-                                        std::move(PowertrainJSON), std::move(TireJSON),
-                                        std::move(BaseJSONPath));
+            inner_->EnableChronoPhysics(MaxSubsteps, MaxSubstepDeltaTime, VehicleJSON,
+                                        PowertrainJSON, TireJSON, BaseJSONPath);
         });
     }
 

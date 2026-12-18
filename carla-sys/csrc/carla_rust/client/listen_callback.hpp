@@ -5,6 +5,10 @@
 #include "carla_rust/sensor/sensor_data.hpp"
 
 namespace carla_rust {
+// `void` under a name the cxx bridges can declare (`carla_rust::c_void`), for the
+// `void*` callback parameters of FfiSensor::Listen / ListenToGBuffer.
+using c_void = void;
+
 namespace client {
 using carla_rust::sensor::FfiSensorData;
 

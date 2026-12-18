@@ -87,7 +87,6 @@ fn carla_version() -> CarlaVersion {
 
 fn main() -> Result<()> {
     // Set rerun triggers
-    println!("cargo:rerun-if-changed=src/bindings.rs");
     println!("cargo:rerun-if-env-changed=CARLA_DIR");
     println!("cargo:rerun-if-env-changed=CARLA_VERSION");
 
@@ -107,6 +106,9 @@ fn main() -> Result<()> {
     // Export version for dependent crates (available as DEP_CARLA_CARLA_VERSION
     // through `links = "carla"`), in every build mode including docs-only.
     println!("cargo:carla_version={}", version.as_str());
+
+    #[cfg_attr(feature = "docs-only", allow(unused_variables))]
+    let cfgs = emit_version_cfgs(version);
 
     // Skip build if docs-only feature presents.
     #[cfg(feature = "docs-only")]
@@ -132,115 +134,56 @@ fn main() -> Result<()> {
             println!("cargo:rustc-link-lib={lib}");
         }
 
-        // Generate bindings
+        // Compile the cxx bridges (src/ffi/*.rs) and the C++ wrappers they bind.
         let csrc_dir = CARGO_MANIFEST_DIR.join("csrc");
 
-        // Use headers from install directory (either from CARLA build or extracted tarball)
-        // For 0.10.0, add compat shim headers before CARLA headers to shadow
-        // incompatible types (e.g., WheelPhysicsControl with std::vector).
-        let csrc_compat_dir = CARGO_MANIFEST_DIR.join("csrc_compat_0100");
-        let include_dirs: Vec<PathBuf> = match version {
-            CarlaVersion::V0_10_0 | CarlaVersion::V1_0 => {
-                vec![csrc_compat_dir, carla_include_dir, csrc_dir]
-            }
-            _ => vec![carla_include_dir, csrc_dir],
-        };
+        let bridges = bridge_files()?;
+        let mut builder = cxx_build::bridges(&bridges);
+        builder.include(&csrc_dir);
+        // CARLA's headers (and the boost, rpclib and recast ones installed beside them)
+        // are system headers to us: no warnings from code we don't own.
+        builder.flag(format!("-isystem{}", carla_include_dir.display()));
+        builder.std(match version {
+            CarlaVersion::V0_10_0 | CarlaVersion::V1_0 => "c++20",
+            _ => "c++17",
+        });
 
-        // Declare valid cfg flags for carla-sys crate
-        println!("cargo:rustc-check-cfg=cfg(carla_version_10)");
-        println!("cargo:rustc-check-cfg=cfg(carla_version_0100)");
-        println!("cargo:rustc-check-cfg=cfg(carla_version_0916)");
-        println!("cargo:rustc-check-cfg=cfg(carla_version_0915)");
-        println!("cargo:rustc-check-cfg=cfg(carla_version_0914)");
-
-        // Expose exact version to Rust code via cfg flags
-        match version {
-            CarlaVersion::V1_0 => println!("cargo:rustc-cfg=carla_version_10"),
-            CarlaVersion::V0_10_0 => println!("cargo:rustc-cfg=carla_version_0100"),
-            CarlaVersion::V0_9_16 => println!("cargo:rustc-cfg=carla_version_0916"),
-            CarlaVersion::V0_9_15 => println!("cargo:rustc-cfg=carla_version_0915"),
-            CarlaVersion::V0_9_14 => println!("cargo:rustc-cfg=carla_version_0914"),
-        }
-
-        // Set version-specific compiler flags before autocxx processes headers.
-        // Each version gets its exact flag plus cumulative "or later" flags.
-        let extra_clang_args: Vec<&str> = match version {
-            CarlaVersion::V1_0 => vec![
-                "-DCARLA_VERSION_10",
-                "-DCARLA_VERSION_0100_PLUS",
-                "-DCARLA_VERSION_0916_PLUS",
-                "-DCARLA_VERSION_0915_PLUS",
-                "-std=c++20",
-            ],
-            CarlaVersion::V0_10_0 => vec![
-                "-DCARLA_VERSION_0100",
-                "-DCARLA_VERSION_0100_PLUS",
-                "-DCARLA_VERSION_0916_PLUS",
-                "-DCARLA_VERSION_0915_PLUS",
-                "-std=c++20",
-            ],
-            CarlaVersion::V0_9_16 => vec![
-                "-DCARLA_VERSION_0916",
-                "-DCARLA_VERSION_0916_PLUS",
-                "-DCARLA_VERSION_0915_PLUS",
-            ],
-            CarlaVersion::V0_9_15 => vec!["-DCARLA_VERSION_0915", "-DCARLA_VERSION_0915_PLUS"],
-            CarlaVersion::V0_9_14 => vec!["-DCARLA_VERSION_0914"],
-        };
-
-        let mut builder = autocxx_build::Builder::new("src/bindings.rs", &include_dirs)
-            .extra_clang_args(&extra_clang_args)
-            .build()?;
-
-        let cpp_std = match version {
-            CarlaVersion::V0_10_0 | CarlaVersion::V1_0 => "-std=c++20",
-            _ => "-std=c++14",
-        };
-        builder.flag_if_supported(cpp_std);
-
-        // Suppress warnings from external libraries (msgpack)
+        // Suppress warnings from external libraries (msgpack, boost)
         builder.flag_if_supported("-Wno-class-memaccess");
+        builder.flag_if_supported("-Wno-unused-parameter");
 
-        // Also define for the final compilation (must match extra_clang_args)
-        match version {
-            CarlaVersion::V1_0 => {
-                builder.define("CARLA_VERSION_10", None);
-                builder.define("CARLA_VERSION_0100_PLUS", None);
-                builder.define("CARLA_RUST_NATIVE_HEADERS", None);
-                builder.define("CARLA_VERSION_0916_PLUS", None);
-                builder.define("CARLA_VERSION_0915_PLUS", None);
-            }
-            CarlaVersion::V0_10_0 => {
-                builder.define("CARLA_VERSION_0100", None);
-                builder.define("CARLA_VERSION_0100_PLUS", None);
-                // The compile uses CARLA's real 0.10 headers; csrc_compat_0100's shims
-                // are for autocxx's bindgen parse only (see the shim headers).
-                builder.define("CARLA_RUST_NATIVE_HEADERS", None);
-                builder.define("CARLA_VERSION_0916_PLUS", None);
-                builder.define("CARLA_VERSION_0915_PLUS", None);
-            }
-            CarlaVersion::V0_9_16 => {
-                builder.define("CARLA_VERSION_0916", None);
-                builder.define("CARLA_VERSION_0916_PLUS", None);
-                builder.define("CARLA_VERSION_0915_PLUS", None);
-            }
-            CarlaVersion::V0_9_15 => {
-                builder.define("CARLA_VERSION_0915", None);
-                builder.define("CARLA_VERSION_0915_PLUS", None);
-            }
-            CarlaVersion::V0_9_14 => {
-                builder.define("CARLA_VERSION_0914", None);
-            }
+        // The C++ defines, the same set as the version cfgs.
+        for define in cfgs {
+            builder.define(&define.to_uppercase(), None);
         }
 
         builder.compile("carla_rust");
 
-        // Save generated bindings if requested
-        #[cfg(feature = "save-bindings")]
-        save_bindings()?;
+        for bridge in &bridges {
+            println!("cargo:rerun-if-changed={}", bridge.display());
+        }
+        println!("cargo:rerun-if-changed={}", csrc_dir.display());
+        // The directory itself, so adding a bridge file reruns this script.
+        println!(
+            "cargo:rerun-if-changed={}",
+            CARGO_MANIFEST_DIR.join("src/ffi").display()
+        );
 
         Ok(())
     }
+}
+
+/// Every Rust file under src/ffi is a cxx bridge.
+#[cfg(not(feature = "docs-only"))]
+fn bridge_files() -> Result<Vec<PathBuf>> {
+    let dir = CARGO_MANIFEST_DIR.join("src/ffi");
+    let mut files: Vec<PathBuf> = fs::read_dir(&dir)
+        .with_context(|| format!("reading {}", dir.display()))?
+        .map(|entry| entry.map(|e| e.path()))
+        .collect::<std::io::Result<_>>()?;
+    files.retain(|p| p.extension().is_some_and(|e| e == "rs") && !p.ends_with("mod.rs"));
+    files.sort();
+    Ok(files)
 }
 
 #[cfg(not(feature = "docs-only"))]
@@ -308,24 +251,6 @@ fn extract_tarball(tarball: &Path, tgt_dir: &Path) -> io::Result<()> {
     let dec = zstd::Decoder::new(reader)?;
     let mut archive = Archive::new(dec);
     archive.unpack(tgt_dir)?;
-    Ok(())
-}
-
-#[cfg(feature = "save-bindings")]
-fn save_bindings() -> Result<()> {
-    let src_file = OUT_DIR.join("autocxx-build-dir/rs/autocxx-ffi-default-gen.rs");
-    let tgt_dir = CARGO_MANIFEST_DIR.join("generated");
-
-    // Get CARLA version for versioned bindings (cached from first call)
-    let version = carla_version();
-
-    let tgt_file = tgt_dir.join(format!("bindings.{}.rs", version.as_str()));
-    fs::create_dir_all(&tgt_dir)?;
-    fs::copy(&src_file, &tgt_file)?;
-
-    eprintln!("Saved generated bindings to: {}", tgt_file.display());
-    eprintln!("Source: {}", src_file.display());
-
     Ok(())
 }
 
@@ -549,4 +474,53 @@ fn parse_carla_version() -> Result<CarlaVersion> {
             )
         }
     }
+}
+
+/// Emits the version cfgs: each version's exact cfg plus cumulative "or later" cfgs,
+/// the same set as the C++ defines. Runs in every build mode, docs-only included,
+/// so documentation shows the items of the selected version.
+fn emit_version_cfgs(version: CarlaVersion) -> &'static [&'static str] {
+    let cfgs: &'static [&'static str] = match version {
+        CarlaVersion::V1_0 => &[
+            "carla_version_10",
+            "carla_version_0100_plus",
+            "carla_version_0916_plus",
+            "carla_version_0915_plus",
+        ],
+        CarlaVersion::V0_10_0 => &[
+            "carla_version_0100",
+            "carla_version_0100_plus",
+            "carla_version_0916_plus",
+            "carla_version_0915_plus",
+        ],
+        CarlaVersion::V0_9_16 => &[
+            "carla_version_0916",
+            "carla_version_0916_plus",
+            "carla_version_0915_plus",
+        ],
+        CarlaVersion::V0_9_15 => &["carla_version_0915", "carla_version_0915_plus"],
+        CarlaVersion::V0_9_14 => &["carla_version_0914"],
+    };
+    for name in [
+        "carla_version_10",
+        "carla_version_0100",
+        "carla_version_0916",
+        "carla_version_0915",
+        "carla_version_0914",
+        "carla_version_0100_plus",
+        "carla_version_0916_plus",
+        "carla_version_0915_plus",
+    ] {
+        println!("cargo:rustc-check-cfg=cfg({name})");
+    }
+    for name in cfgs {
+        println!("cargo:rustc-cfg={name}");
+        // cxx-build evaluates `#[cfg]` on bridge items from CARGO_CFG_* variables,
+        // which Cargo sets only for its own cfgs; add ours so the C++ side of each
+        // bridge sees the same items as the Rust side.
+        // SAFETY: the build script is single-threaded.
+        unsafe { env::set_var(format!("CARGO_CFG_{}", name.to_uppercase()), "") };
+    }
+
+    cfgs
 }

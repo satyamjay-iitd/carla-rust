@@ -18,9 +18,9 @@ public:
 
     size_t size() const { return inner_.size(); }
 
-    FfiLightRef at(size_t index) {
+    std::unique_ptr<FfiLightRef> at(size_t index) {
         Light& orig = inner_.at(index);
-        return FfiLightRef(orig);
+        return std::make_unique<FfiLightRef>(orig);
     }
 
     std::vector<Light>& inner() { return inner_; }

@@ -403,12 +403,10 @@ impl Location {
 
     /// Converts from a borrowed FFI type.
     ///
-    /// autocxx gives `FfiLocation` a destructor, so it cannot be `Copy` and cannot be moved
-    /// out of a struct held behind a shared reference. That makes
-    /// [`from_ffi`](Self::from_ffi) unusable for reading a `location` field out of, say, a
-    /// [`LabelledPoint`](crate::rpc::LabelledPoint) returned by
-    /// [`World::ground_projection`](crate::client::World::ground_projection). This reads the
-    /// primitive fields instead, which needs no move.
+    /// Reads the `location` field of, say, a [`LabelledPoint`](crate::rpc::LabelledPoint)
+    /// returned by [`World::ground_projection`](crate::client::World::ground_projection)
+    /// without moving it. (`FfiLocation` is `Copy` now; this predates that, when the
+    /// autocxx bindings gave it a destructor.)
     ///
     /// # Examples
     ///
@@ -1483,10 +1481,10 @@ impl BoundingBox {
         } = bbox;
         Self {
             transform: Transform {
-                location: Location::from_ffi(location.clone()),
-                rotation: Rotation::from_ffi(rotation.clone()),
+                location: Location::from_ffi(*location),
+                rotation: Rotation::from_ffi(*rotation),
             },
-            extent: Vector3D::from_ffi(extent.clone()),
+            extent: Vector3D::from_ffi(*extent),
         }
     }
 
@@ -1510,7 +1508,7 @@ impl BoundingBox {
         self.to_native()
             .GetLocalVertices()
             .iter()
-            .map(|loc| Location::from_ffi(loc.clone()))
+            .map(|loc| Location::from_ffi(*loc))
             .collect()
     }
 
@@ -1523,7 +1521,7 @@ impl BoundingBox {
         self.to_native()
             .GetWorldVertices(transform.as_ffi())
             .iter()
-            .map(|loc| Location::from_ffi(loc.clone()))
+            .map(|loc| Location::from_ffi(*loc))
             .collect()
     }
 }
@@ -1589,7 +1587,7 @@ mod tests {
         };
 
         // Convert FFI → Transform → FFI
-        let ffi_copy = ffi.clone();
+        let ffi_copy = ffi;
         let transform = Transform::from_ffi(ffi);
         let ffi_back = transform.into_ffi();
 

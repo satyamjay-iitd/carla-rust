@@ -15,12 +15,11 @@ categories = ["api-bindings", "external-ffi-bindings"]
 exclude = ["generated/*.tar.zstd"]
 
 [dependencies]
-autocxx = { version = "0.28.0" }
-cxx = "1.0.119"
+cxx = "1.0.206"
 
 [build-dependencies]
 anyhow = { version = "1.0.80", features = ["backtrace"] }
-autocxx-build = { version = "0.28.0" }
+cxx-build = "1.0.206"
 carla-src = { version = "0.12.1", path = "../carla-src" }
 json5 = "1.3"
 once_cell = "1.19.0"
@@ -39,8 +38,7 @@ carla-0916 = []
 carla-0100 = []
 carla-10 = []
 docs-only = []
-build-prebuilt = ["save-bindings"]
-save-bindings = []
+build-prebuilt = []
 
 [package.metadata.docs.rs]
 no-default-features = true

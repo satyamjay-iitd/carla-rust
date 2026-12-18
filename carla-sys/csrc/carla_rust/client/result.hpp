@@ -15,9 +15,10 @@ class FfiWorld;
 class FfiError {
 public:
     FfiError() : kind_(0) {}
+    static std::unique_ptr<FfiError> make_unique() { return std::make_unique<FfiError>(); }
     bool has_error() const { return kind_ != 0; }
     int32_t kind() const { return kind_; }
-    std::string message() const { return message_; }
+    std::unique_ptr<std::string> message() const { return std::make_unique<std::string>(message_); }
     void clear() {
         kind_ = 0;
         message_.clear();
@@ -72,6 +73,14 @@ R ffi_call(FfiError& error, R default_val, F fn) {
 ///     world.SetWeather(weather);
 /// });
 /// ```
+/// Moves a value into a `std::unique_ptr`. cxx can't return `std::string`,
+/// `std::vector` or a non-trivial class by value, so wrappers return them boxed:
+/// `return into_unique(ffi_call(error, std::string(), [&]() { ... }));`
+template <typename T>
+std::unique_ptr<T> into_unique(T value) {
+    return std::make_unique<T>(std::move(value));
+}
+
 template <typename F>
 void ffi_call_void(FfiError& error, F fn) {
     error.clear();

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <string>
 
 #include "carla/Memory.h"
@@ -32,9 +33,9 @@ public:
         return static_cast<int64_t>(inner_->at(index).Message.header.stationID);
     }
 
-    std::string message_at(size_t index) const {
+    std::unique_ptr<std::string> message_at(size_t index) const {
         const auto& msg = inner_->at(index).Message.message;
-        return std::string(msg, strnlen(msg, sizeof(msg)));
+        return std::make_unique<std::string>(msg, strnlen(msg, sizeof(msg)));
     }
 
 private:
@@ -48,7 +49,9 @@ public:
     size_t size() const { return 0; }
     float power_at(size_t) const { return 0.0f; }
     int64_t station_id_at(size_t) const { return 0; }
-    std::string message_at(size_t) const { return std::string(); }
+    std::unique_ptr<std::string> message_at(size_t) const {
+        return std::make_unique<std::string>();
+    }
 };
 #endif
 

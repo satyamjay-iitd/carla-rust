@@ -61,7 +61,6 @@
 //! ```
 
 use crate::geom::Transform;
-use autocxx::WithinBox;
 use carla_sys::carla_rust::rpc::{
     FfiBoneTransformDataOut, FfiBoneTransformDataOut_bone_name, FfiBoneTransformDataOut_component,
     FfiBoneTransformDataOut_relative_transform, FfiBoneTransformDataOut_world,
@@ -143,7 +142,7 @@ pub struct BoneTransformDataOut {
     pub relative: Transform,
 }
 
-// TODO: Re-enable once autocxx opaque type field access is solved
+// TODO: Re-enable via accessor functions on the C++ wrapper (was blocked by autocxx)
 // impl From<carla_sys::carla::rpc::BoneTransformDataOut> for BoneTransformDataOut {
 //     fn from(ffi: carla_sys::carla::rpc::BoneTransformDataOut) -> Self {
 //         Self {
@@ -229,7 +228,7 @@ pub struct WalkerBoneControlOut {
     pub bone_transforms: Vec<BoneTransformDataOut>,
 }
 
-// TODO: Re-enable once autocxx opaque type field access is solved
+// TODO: Re-enable via accessor functions on the C++ wrapper (was blocked by autocxx)
 // impl From<carla_sys::carla::rpc::WalkerBoneControlOut> for WalkerBoneControlOut {
 //     fn from(ffi: carla_sys::carla::rpc::WalkerBoneControlOut) -> Self {
 //         // Convert from FFI vector to Rust Vec
@@ -246,7 +245,7 @@ pub struct WalkerBoneControlOut {
 /// FFI conversion implementations for WalkerBoneControl types.
 ///
 /// These implementations allow converting between Rust types and the FFI wrapper types
-/// that autocxx can handle.
+/// declared in the `walker_bone` cxx bridge.
 impl BoneTransformDataOut {
     /// Converts from FFI type returned by C++.
     ///
@@ -269,15 +268,13 @@ impl WalkerBoneControlIn {
     /// Converts to FFI type for passing to C++.
     ///
     /// Uses free function to populate the opaque FFI type.
-    pub(crate) fn to_ffi(&self) -> FfiWalkerBoneControlIn {
-        let mut ffi = FfiWalkerBoneControlIn::new().within_box();
+    pub(crate) fn to_ffi(&self) -> cxx::UniquePtr<FfiWalkerBoneControlIn> {
+        let mut ffi = FfiWalkerBoneControlIn::new();
         for bone in &self.bone_transforms {
             cxx::let_cxx_string!(name_cxx = &bone.bone_name);
-            FfiWalkerBoneControlIn_add_bone(ffi.as_mut(), &name_cxx, bone.transform.as_ffi());
+            FfiWalkerBoneControlIn_add_bone(ffi.pin_mut(), &name_cxx, bone.transform.as_ffi());
         }
-        // SAFETY: We need to move out of Pin<Box<>> to return the value
-        // This is safe because FfiWalkerBoneControlIn is being consumed
-        unsafe { *Box::from_raw(Box::into_raw(std::pin::Pin::into_inner_unchecked(ffi))) }
+        ffi
     }
 }
 

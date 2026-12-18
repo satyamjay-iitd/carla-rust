@@ -15,7 +15,6 @@ use crate::{
     },
     utils::CxxVectorExt,
 };
-use autocxx::prelude::*;
 use carla_sys::carla_rust::{
     client::{FfiActor, FfiWorld, FfiWorldSnapshot},
     geom::FfiVector3D,
@@ -25,7 +24,7 @@ use derivative::Derivative;
 use static_assertions::assert_impl_all;
 use std::{mem, ptr, time::Duration};
 
-use autocxx::c_void;
+use carla_sys::carla_rust::c_void;
 
 const DEFAULT_TICK_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -299,7 +298,7 @@ impl World {
         let ptr = with_ffi_error("random_location_from_navigation", |e| {
             self.inner.GetRandomLocationFromNavigation(e)
         })?;
-        Ok(Location::from_ffi(ptr.as_ref().unwrap().clone()))
+        Ok(Location::from_ffi(*ptr.as_ref().unwrap()))
     }
 
     /// Returns the spectator actor (the free-flying camera).
@@ -540,7 +539,7 @@ impl World {
     )]
     pub fn traffic_lights_in_junction(&self, junc_id: JuncId) -> crate::Result<ActorVec> {
         let ptr = with_ffi_error("traffic_lights_in_junction", |e| {
-            self.inner.GetTrafficLightsInJunction(junc_id.into(), e)
+            self.inner.GetTrafficLightsInJunction(junc_id, e)
         })?;
         Ok(unsafe { ActorVec::from_cxx(ptr).unwrap_unchecked() })
     }
@@ -991,7 +990,7 @@ impl World {
         doc = " in the Python API."
     )]
     pub fn set_pedestrians_seed(&mut self, seed: usize) -> crate::Result<()> {
-        let seed = c_uint(seed as std::os::raw::c_uint);
+        let seed = seed as u32;
         with_ffi_error("set_pedestrians_seed", |e| {
             self.inner.pin_mut().SetPedestriansSeed(seed, e)
         })
@@ -1282,7 +1281,7 @@ impl World {
         if ptr.is_null() {
             Ok(None)
         } else {
-            Ok(Some((*ptr).clone()))
+            Ok(Some(*ptr))
         }
     }
 
@@ -1299,7 +1298,7 @@ impl World {
         if ptr.is_null() {
             Ok(None)
         } else {
-            Ok(Some((*ptr).clone()))
+            Ok(Some(*ptr))
         }
     }
 

@@ -46,7 +46,7 @@ public:
     double GetTimestamp() const { return inner_->GetTimestamp(); }
 
     /// Sensor's transform when the data was generated.
-    const FfiTransform GetSensorTransform() const {
+    FfiTransform GetSensorTransform() const {
         auto transform = inner_->GetSensorTransform();
         return FfiTransform(std::move(transform));
     }

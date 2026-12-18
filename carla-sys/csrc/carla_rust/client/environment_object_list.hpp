@@ -18,9 +18,9 @@ public:
 
     size_t len() const { return inner_.size(); }
 
-    FfiEnvironmentObjectRef get(size_t index) const {
+    std::unique_ptr<FfiEnvironmentObjectRef> get(size_t index) const {
         auto& orig = inner_.at(index);
-        return FfiEnvironmentObjectRef(orig);
+        return std::make_unique<FfiEnvironmentObjectRef>(orig);
     }
 
 private:

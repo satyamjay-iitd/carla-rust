@@ -97,7 +97,7 @@ pub trait ActorBase: Clone {
         doc = " in the Python API."
     )]
     fn id(&self) -> ActorId {
-        self.cxx_actor().GetId().into()
+        self.cxx_actor().GetId()
     }
 
     /// Returns the actor blueprint type ID (e.g., "vehicle.tesla.model3").
@@ -128,7 +128,7 @@ pub trait ActorBase: Clone {
 
     /// Returns the ID of this actor's parent, or 0 if no parent.
     fn parent_id(&self) -> ActorId {
-        self.cxx_actor().GetParentId().into()
+        self.cxx_actor().GetParentId()
     }
 
     /// Returns semantic segmentation tags for this actor.
@@ -842,16 +842,7 @@ pub trait ActorBase: Clone {
     /// # }
     /// ```
     fn bounding_box(&self) -> BoundingBox {
-        use autocxx::prelude::*;
-        // SAFETY: GetBoundingBox returns impl New<Output = carla::geom::BoundingBox>
-        // We transmute it to FfiBoundingBox since they have identical layout
-        unsafe {
-            let bbox_box = self.cxx_actor().GetBoundingBox().within_box();
-            let cpp_bbox: &carla_sys::carla::geom::BoundingBox = bbox_box.as_ref().get_ref();
-            let ffi_bbox: &carla_sys::carla_rust::geom::FfiBoundingBox =
-                std::mem::transmute(cpp_bbox);
-            BoundingBox::from_native(ffi_bbox)
-        }
+        BoundingBox::from_native(&self.cxx_actor().GetBoundingBox())
     }
 
     /// Destroys this actor and removes it from the simulation.

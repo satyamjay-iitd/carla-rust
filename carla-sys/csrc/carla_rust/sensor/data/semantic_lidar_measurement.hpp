@@ -21,7 +21,7 @@ public:
 
     float GetHorizontalAngle() const { return inner_->GetHorizontalAngle(); }
 
-    uint32_t GetChannelCount() const { return inner_->GetHorizontalAngle(); }
+    uint32_t GetChannelCount() const { return inner_->GetChannelCount(); }
 
     uint32_t GetPointCount(size_t channel) const { return inner_->GetPointCount(channel); }
 

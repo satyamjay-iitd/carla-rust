@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Rust client library for the CARLA simulator. Uses FFI bindings (via [autocxx](https://github.com/google/autocxx)) to interface with the CARLA C++ client library and provides safe, idiomatic Rust wrappers.
+Rust client library for the CARLA simulator. Uses FFI bindings (hand-written [cxx](https://cxx.rs) bridges) to interface with the CARLA C++ client library and provides safe, idiomatic Rust wrappers.
 
 **Supported CARLA Versions:** 0.9.14, 0.9.15, 0.9.16, 0.10.0 (no default: a consumer enables exactly one `carla-XXXX` feature, or sets `CARLA_VERSION`)
 
@@ -17,7 +17,7 @@ Rust client library for the CARLA simulator. Uses FFI bindings (via [autocxx](ht
 Cargo workspace with three crates (`carla` -> `carla-sys` -> `carla-src`):
 
 - **carla**: High-level Rust API (`src/client/`, `src/geom/`, `src/rpc/`, `src/sensor/`, `src/traffic_manager/`, `src/road/`, `src/prelude`)
-- **carla-sys**: FFI bindings (`src/bindings.rs`, `csrc/` for C++ wrappers, `build.rs` for prebuilt binary handling)
+- **carla-sys**: FFI bindings (`src/ffi/*.rs` cxx bridges, `src/pod.rs` plain-data types, `csrc/` for C++ wrappers, `build.rs` for prebuilt binary handling)
 - **carla-src**: Build utility for compiling `libcarla_client` from source
 
 ## Build Rules
@@ -35,7 +35,7 @@ The `dev-release` profile (defined in `Cargo.toml`) is required for example auto
 
 Each version uses a separate target directory (`target/carla-${VERSION}`).
 
-**Environment:** Requires `libclang-dev` for autocxx.
+**Environment:** A C++17 compiler (C++20 for 0.10/1.0). No libclang needed.
 
 ## Testing Rules
 
@@ -64,11 +64,16 @@ Common clippy: use `!collection.is_empty()` not `collection.len() > 0`.
 
 ### Adding New Bindings
 
-1. Add C++ header includes to `carla-sys/src/bindings.rs`
-2. Add `generate!()` declarations in autocxx's block
+1. Write or extend the C++ wrapper in `carla-sys/csrc/carla_rust/` (included via `csrc/carla_rust/cxx_bridge.hpp`)
+2. Declare it in the matching bridge in `carla-sys/src/ffi/` (new bridge files are picked up by `build.rs` automatically; add them to `ffi/mod.rs`)
 3. Add safe Rust wrappers in `carla/src/` modules
 
-When autocxx can't handle a type, create a C++ wrapper in `carla-sys/csrc/carla_rust/`. Debug missing methods with `cargo doc -p carla-sys --no-deps`.
+Type rules:
+- Declare each C++ type once, in `ffi/types.rs`; other bridges alias it (`type FfiX = crate::ffi::types::FfiX;`). `UniquePtr`/`SharedPtr`/`CxxVector` instantiations also go there, once.
+- Plain-data structs passed by value live in `src/pod.rs` (`#[repr(C)]`, `ExternType` with `Kind = Trivial`); `types.rs` has a layout test against the C++ sizes.
+- cxx can't return non-trivial C++ types by value: return `std::unique_ptr<T>` (see `into_unique` in `client/result.hpp`). Take strings as `const std::string&` (Rust: `&CxxString`, built with `carla_rust::utils::make_string` or `let_cxx_string!`). Static constructors are `static std::unique_ptr<T> make_unique(...)`, bound as `#[Self = "T"] #[cxx_name = "make_unique"] fn new(...)`.
+- cxx rejects two items with the same name in one bridge even under exclusive `#[cfg]`s: put version variants in separate bridge files (see `physics.rs` / `physics_legacy.rs`), or use `versioned_enum!` in `pod.rs` for enums whose values differ by version.
+- Version cfgs: `carla_version_<v>` and `carla_version_<v>_plus` (C++ defines are the upper-cased names).
 
 ### FFI Exception Safety
 
